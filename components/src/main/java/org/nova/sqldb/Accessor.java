@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import org.nova.collections.Pool;
 import org.nova.collections.Resource;
+import org.nova.core.MultiException;
 import org.nova.logging.Item;
 import org.nova.sqldb.FieldMaps.ConstructorFieldMap;
 import org.nova.sqldb.Param.Direction;
@@ -76,11 +77,6 @@ public class Accessor extends Resource
 			if (this.transaction != null)
 			{
                 Exception ex=new Exception("Cannot begin more than one transaction. Existing transaction category=" + transaction.trace.getCategory());
-			    
-                //Bug testing: Should not retire the accessor
-                this.retireTransaction=this.transaction;
-                this.retireStackTrace=Thread.currentThread().getStackTrace();
-                this.retire(ex);
 			    throw ex;
 			}
 			this.connection.setAutoCommit(false);
@@ -183,17 +179,7 @@ public class Accessor extends Resource
     }
 
     @Override
-    protected void onRepair(Trace parent) throws Throwable
-    {
-        if (this.connection!=null)
-        {
-            this.connection.close();
-        }
-        this.connection=this.connector.createConnection();
-    }
-
-    @Override
-	protected void onPark() throws Exception
+	protected void onPark() throws Throwable
 	{
         synchronized (this)
         {
@@ -207,10 +193,26 @@ public class Accessor extends Resource
                         this.connector.getParkRolledbacks(transaction).increment();
                         transaction.rollback();
                     }
-                    catch (Throwable t)
+                    catch (Throwable ex)
                     {
-                        trace.close(t);
-                        throw new Exception(t);
+                        if (this.connection!=null)
+                        {
+                            try
+                            {
+                                this.connection.close();
+                                this.connection=null;
+                            }
+                            catch (Throwable ex2)
+                            {
+                                ex=new MultiException(ex,ex2);
+                            }
+                        }
+                        trace.close(ex);
+                        throw ex;
+                    }
+                    finally
+                    {
+                        this.transaction=null;
                     }
                 }
             }
