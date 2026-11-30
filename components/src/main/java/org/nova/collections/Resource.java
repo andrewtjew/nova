@@ -59,9 +59,7 @@ public abstract class Resource implements AutoCloseable
 	}
 
 	abstract protected void onActivate(Trace parent) throws Throwable;
-	abstract protected void onRepair(Trace parent) throws Throwable;
-
-	abstract protected void onPark() throws Exception;
+	abstract protected void onPark() throws Throwable;
 	
 	public long getIdentifier()
 	{
@@ -94,27 +92,7 @@ public abstract class Resource implements AutoCloseable
 			    }
 			    catch (Throwable onParkThrowable)
 			    {
-			        if (this.trace!=null)
-                    {
-                        try (Trace repairTrace=new Trace(this.trace,this.traceCategory+".onRepair"))
-                        {
-    	                    try
-                            {
-    	                        this.onRepair(repairTrace);
-                            }
-                            catch (Throwable onRepairThrowable)
-                            {
-                                repairTrace.close(onRepairThrowable);
-                                retire(onParkThrowable);
-                                return;
-                            }
-                        }
-                    }
-			        else
-			        {
-    			        retire(onParkThrowable);
-    			        return;
-			        }
+                    retire(onParkThrowable);
 			    }
 			    pool.release(this);
 			    if (this.trace!=null)
