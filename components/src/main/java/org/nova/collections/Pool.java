@@ -228,28 +228,4 @@ public class Pool<RESOURCE extends Resource>
             return new ArrayList<>(this.retireList);
         }
     }
-	
-    public int repairRetiredResources(Trace parent)
-    {
-        ArrayList<RESOURCE> repairFailedList=new ArrayList<RESOURCE>();
-        
-        synchronized(this)
-        {
-            for (RESOURCE resource:this.retireList)
-            {
-                try
-                {
-                    resource.onRepair(parent);
-                    this.container.add(resource);
-                }
-                catch (Throwable t)
-                {
-                    repairFailedList.add(resource);
-                }
-            }
-            this.retireList=repairFailedList;
-            return this.retireList.size();
-        }
-    }
-    
 }
