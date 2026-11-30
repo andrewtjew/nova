@@ -3,7 +3,6 @@ package org.nova.service.deviceSession;
 import java.time.ZoneId;
 
 import org.nova.geo.LatitudeLongitude;
-import org.nova.html.remote.RemoteObjectBinding;
 import org.nova.http.server.Context;
 import org.nova.localization.CountryCode;
 import org.nova.sqldb.Connector;
@@ -113,8 +112,9 @@ abstract public class ConnectorDeviceSessionControllerFilter extends DeviceSessi
                 var deviceSessionId=insert.executeAndReturnLongKey(parent, accessor);
                 transaction.commit();
 
-                DeviceSession deviceSession=new DeviceSession(this.querySecurityKey,deviceSessionId, token,language,position,countryCode,zoneId);
-                return deviceSession;
+                return this.getDeviceSession(parent, context, token);
+//                DeviceSession deviceSession=new DeviceSession(this.querySecurityKey,deviceSessionId, token,language,position,countryCode,zoneId);
+//                return deviceSession;
             }
         }
     }

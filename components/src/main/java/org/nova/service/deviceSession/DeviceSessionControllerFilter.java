@@ -66,9 +66,10 @@ public abstract class DeviceSessionControllerFilter extends Filter
 {
     final static String LOG_CATEGORY_DEBUG=DeviceSessionControllerFilter.class.getSimpleName();
     final static boolean DEBUG=true;
+    final static boolean DEBUG_REQUEST=true;
     final static boolean DEBUG_SECURITY=false;
     final static boolean DEBUG_SECURITY_ACCESS_DENIED=true;
-    final static boolean DEBUG_STATE_HANDLING=false;
+    final static boolean DEBUG_STATE_HANDLING=true;
     final static boolean DEBUG_SHOW_EXCEPTION_ON_PAGE=true;
     final static boolean DEBUG_SHOW_EXCEPTION_ON_CONSOLE=true;
     final static boolean DEBUG_DISPATCH=true;
@@ -174,6 +175,10 @@ public abstract class DeviceSessionControllerFilter extends Filter
     @Override
     public Response<?> executeNext(Trace parent, Context context) throws Throwable 
     {
+        if (Debug.ENABLE && DEBUG && DEBUG_REQUEST)
+        {
+            Debugging.log(LOG_CATEGORY_DEBUG, "Request: method="+context.getRequestMethod().getHttpMethod()+", pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context));
+        }
         DeviceSession deviceSession=null;
         String token=getCookieToken(context.getHttpServletRequest());
         if (token!=null)
@@ -273,7 +278,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                     {
                         if (Debug.ENABLE && DEBUG)
                         {
-                            Debugging.log(LOG_CATEGORY_DEBUG, "State required: key="+requestMethod.getKey()+", method="+Debugging.toString(requestMethod.getMethod()),LogLevel.ERROR);
+                            Debugging.log(LOG_CATEGORY_DEBUG, "State required: key="+requestMethod.getKey()+", type="+requestMethodStateType.getSimpleName()+", method="+Debugging.toString(requestMethod.getMethod()),LogLevel.ERROR);
                         }
                         return dispatchNoDeviceSession(parent, context);
                     }
