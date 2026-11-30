@@ -71,7 +71,7 @@ public class Accessor extends Resource
     }
 	
 	public Transaction beginTransaction(String traceCategory) throws Throwable
-	{
+	{ 
 		synchronized (this)
 		{
 			if (this.transaction != null)
