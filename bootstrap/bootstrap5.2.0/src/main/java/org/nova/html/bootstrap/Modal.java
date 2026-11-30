@@ -103,6 +103,7 @@ public class Modal extends StyleComponent<Modal>
     }
     public static String js_hide(String id)
     {
+//        return "var modal=bootstrap.Modal.getInstance(document.getElementById('"+id+"'));if (modal!=null){modal.hide();}";
         return "bootstrap.Modal.getOrCreateInstance(document.getElementById('"+id+"')).hide();";
     }
     public static String js_toggle(String id)

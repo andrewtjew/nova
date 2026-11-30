@@ -258,9 +258,8 @@ namespace nova.ui.password
         var inputElement2 = document.getElementById(inputId2) as HTMLInputElement;
         var password2=inputElement2.value;
         var button=document.getElementById(submitId) as HTMLButtonElement;
-    
         var score=getPasswordScore(password1,minLength);
-    
+        
         if (submitId!=null)
         {
             if ((password1==password2)&&(score>=3))

@@ -44,7 +44,6 @@ import org.nova.http.server.Context;
 import org.nova.http.server.annotations.DefaultValue;
 import org.nova.json.ObjectMapper;
 import org.nova.tracing.Trace;
-import org.nova.utils.FileUtils;
 
 public class HtmlUtils
 {
