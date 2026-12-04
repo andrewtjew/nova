@@ -39,29 +39,27 @@ public class ExpireMap<KEY,VALUE>
 {
 	
 	final private HashMap<KEY,VALUE>[] generations;
-	final private TimerScheduler timerScheduler;
-	final private long maxAgeMs;
-	final private String category;
-	final private Expire<KEY, VALUE> expirable;
+	final private Expiring<KEY, VALUE> expirable;
 	private int generationIndex=0;
 	private TimerTask task;
 	
 
 	@SuppressWarnings("unchecked")
-	public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations,Expire<KEY, VALUE> expirable) throws Exception
+	public ExpireMap(int generations,Expiring<KEY, VALUE> expiring) throws Exception
 	{
-		this.category=categoryOverride!=null?categoryOverride:ExpireMap.class.getSimpleName();
 		this.generations=(HashMap<KEY,VALUE>[]) new HashMap<?,?>[generations];
-		this.timerScheduler=timerScheduler;
-		this.maxAgeMs=maxAgeMs;
-		this.expirable=expirable;
+		this.expirable=expiring;
 	}
+//    public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations,Expiring<KEY, VALUE> expirable) throws Exception
+//    {
+//        this(generations,expirable);
+//        start(timerScheduler,categoryOverride,maxAgeMs);
+//    }
+//    public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations) throws Exception
+//    {
+//        this(categoryOverride,timerScheduler,maxAgeMs,generations,null);
+//    }
 
-	public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations) throws Exception
-	{
-		this(categoryOverride,timerScheduler,maxAgeMs,generations,null);
-	}
-	
 	public void clear()
 	{
         synchronized(this)
@@ -76,16 +74,20 @@ public class ExpireMap<KEY,VALUE>
         }	    
 	}
 	
-	public void start() throws Exception
+	public void start(TimerScheduler timerScheduler,String categoryOverride,long maxAge_ms) throws Exception
 	{
+	    if (categoryOverride==null)
+        {
+            categoryOverride=this.getClass().getSimpleName()+".expire";
+        }
 		synchronized(this)
 		{
 			if (this.task!=null)
 			{
 				throw new Exception();
 			}
-			long checkInterval=this.maxAgeMs/(this.generations.length-1);
-			this.task=timerScheduler.schedule(this.category+"@Timer",TimeBase.FREE,checkInterval,checkInterval,(Trace trace,TimerTask task)->
+			long checkInterval=maxAge_ms/(this.generations.length-1);
+			this.task=timerScheduler.schedule(categoryOverride,TimeBase.FREE,checkInterval,checkInterval,(Trace trace,TimerTask task)->
 			{
 				expire(trace);
 			});
@@ -285,38 +287,8 @@ public class ExpireMap<KEY,VALUE>
         }
     }
 	
-//    public List<Pair<KEY,VALUE>> getEntries2()
-//    {
-//        int size=0;
-//        synchronized(this)
-//        {
-//            for (int i=0;i<this.generations.length;i++)
-//            {
-//                HashMap<KEY,VALUE> generation=this.generations[i];
-//                if (generation!=null)
-//                {
-//                    size+=generation.size();
-//                }
-//            }
-//            List<Pair<KEY,VALUE>> entries=new ArrayList<>(size);
-//            for (int i=0;i<this.generations.length;i++)
-//            {
-//                HashMap<KEY,VALUE> generation=this.generations[i];
-//                if (generation!=null)
-//                {
-//                    for (Entry<KEY, VALUE> entry:generation.entrySet())
-//                    {
-//                        entries.add(new Pair<KEY,VALUE>(entry.getKey(),entry.getValue()));
-//                    }
-//                }
-//            }
-//            return entries;
-//        }
-//    }
-    
 	
-	
-	private void expire(Trace parent) throws Throwable
+	public void expire(Trace parent) throws Throwable
 	{
 		HashMap<KEY,VALUE> oldestGeneration=null;
 		synchronized (this)

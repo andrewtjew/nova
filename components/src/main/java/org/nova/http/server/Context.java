@@ -322,9 +322,9 @@ public class Context
 //        return pathAndQuery;
 //    }
     
-    public void overrideMethodObject(Object methodObject)
+    public void setMethodObject(Object methodObject)
     {
-        if (methodObject!=null)
+        if (this.methodObject==null)
         {
             this.methodObject=methodObject;
         }

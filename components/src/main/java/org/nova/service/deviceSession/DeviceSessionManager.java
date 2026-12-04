@@ -50,11 +50,13 @@ public class DeviceSessionManager
 
     @Description("Counts how many session timeout occurred.")
     final CountMeter timeoutMeter;
+    final TimerScheduler timerScheduler;
     
     public DeviceSessionManager(TraceManager traceManager,Logger logger,TimerScheduler timerScheduler,long waitForLockTimeoutMs,long sessionTimeoutMs,int generations) throws Exception
     {
+        this.timerScheduler=timerScheduler;
         this.sessionTimeoutMs=sessionTimeoutMs;
-        this.deviceSessions=new ExpireMap<>(this.getClass().getSimpleName(), timerScheduler, sessionTimeoutMs, generations,(Trace parent,String key,DeviceSession session)->{timeoutSession(parent,session);});
+        this.deviceSessions=new ExpireMap<>(generations,(Trace parent,String key,DeviceSession session)->{timeoutSession(parent,session);});
         this.logger=logger;
         this.waitForLockTimeoutMs=waitForLockTimeoutMs;
         this.lockManager=new LockManager<>(traceManager, this.getClass().getSimpleName());
@@ -72,7 +74,7 @@ public class DeviceSessionManager
     
     public void enableExpiration() throws Exception
     {
-        this.deviceSessions.start();
+        this.deviceSessions.start(this.timerScheduler,this.getClass().getSimpleName(), sessionTimeoutMs);
     }
     public void stop() throws Exception
     {

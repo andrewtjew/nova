@@ -172,6 +172,17 @@ public abstract class DeviceSessionControllerFilter extends Filter
         response.addCookie(cookie);    
      }    
     
+    public DeviceSession getDeviceSession(HttpServletRequest request)
+    {
+        String token=getCookieToken(request);
+        if (token==null)
+        {
+            return null;
+        }
+        return this.deviceSessionManager.get(token);
+    }
+    
+    
     @Override
     public Response<?> executeNext(Trace parent, Context context) throws Throwable 
     {
@@ -179,7 +190,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
         {
             Debugging.log(LOG_CATEGORY_DEBUG, "Request: method="+context.getRequestMethod().getHttpMethod()+", pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context));
         }
-        DeviceSession deviceSession=null;
+        DeviceSession deviceSession=getDeviceSession(context.getHttpServletRequest());
         String token=getCookieToken(context.getHttpServletRequest());
         if (token!=null)
         {
@@ -291,11 +302,11 @@ public abstract class DeviceSessionControllerFilter extends Filter
                         {
                             if (sessionRequestHandling!=null)
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", handler="+sessionRequestHandling.getClass().getSimpleName());
+                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
                             }
                             else
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", no handler");
+                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", no state");
                             }
                         }
                     }

@@ -10,6 +10,7 @@ import org.nova.html.operator.MenuBar;
 import org.nova.html.operator.NameValueList;
 import org.nova.html.properties.Length_;
 import org.nova.html.properties.Unit_;
+import org.nova.html.tags.a;
 import org.nova.http.server.GzipContentDecoder;
 import org.nova.http.server.GzipContentEncoder;
 import org.nova.http.server.HtmlContentWriter;
@@ -19,6 +20,8 @@ import org.nova.http.server.annotations.ContentWriters;
 import org.nova.http.server.annotations.GET;
 import org.nova.http.server.annotations.Path;
 import org.nova.tracing.Trace;
+
+import com.azure.core.annotation.QueryParam;
 
 
 @ContentDecoders(GzipContentDecoder.class)
@@ -32,16 +35,29 @@ public class OperatorController
     {
         this.messageRouter=messageRouter;
         MenuBar menuBar=this.messageRouter.getMenuBar();
-        menuBar.add("/routes/view", "Routes","View Routes");
-        menuBar.add("/servers/view", "Servers","View Servers");
+        menuBar.add("/namespaces/view", "View","View Route Namespaces");
+        menuBar.add("/servers/view", "View","View Servers");
     }
     @GET
+    @Path("/namespaces/view")
+    public Element viewRouteMapcs(Trace parent) throws Throwable
+    {
+        OperatorPage page=this.messageRouter.buildOperatorPage("Namespaces");
+        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
+        for (var namespace:this.messageRouter.getNamespaces())
+        {
+            table.addRow(new a().href("/routes/view?namespace="+namespace).addInner(namespace));
+        }
+        return page;        
+    }
+
+    @GET
     @Path("/routes/view")
-    public Element viewRoutes(Trace parent) throws Throwable
+    public Element viewRoutes(Trace parent,@QueryParam("namespace") String namespace) throws Throwable
     {
         OperatorPage page=this.messageRouter.buildOperatorPage("Routes");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        var entries=this.messageRouter.getEndPoints();
+        var entries=this.messageRouter.getEndPoints("user");
         for (var entry:entries.entrySet())
         {
             table.addRow(entry.getKey(),entry.getValue());

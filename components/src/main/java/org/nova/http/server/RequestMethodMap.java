@@ -50,7 +50,7 @@ import org.nova.http.server.annotations.Filters;
 import org.nova.http.server.annotations.GET;
 import org.nova.http.server.annotations.HEAD;
 import org.nova.http.server.annotations.Log;
-import org.nova.http.server.annotations.PathAndQuerySecurity;
+import org.nova.http.server.annotations.PathAndQuerySecured;
 import org.nova.http.server.annotations.OPTIONS;
 import org.nova.http.server.annotations.PATCH;
 import org.nova.http.server.annotations.POST;
@@ -217,11 +217,11 @@ class RequestMethodMap
 //                {
 //                    classAnnotations.stateGroupName= (StateGroupName) annotation;
 //                }
-                else if (type == PathAndQuerySecurity.class)
+                else if (type == PathAndQuerySecured.class)
                 {
                     if (classAnnotations.pathAndQuerySecurity==null)
                     {
-                        classAnnotations.pathAndQuerySecurity= (PathAndQuerySecurity) annotation;
+                        classAnnotations.pathAndQuerySecurity= (PathAndQuerySecured) annotation;
                     }
                 }
                 else if (type==Test.class)
@@ -352,9 +352,9 @@ class RequestMethodMap
 //            {
 //                handlerAnnotations.stateGroupName= (StateGroupName) annotation;
 //            }
-            else if (type == PathAndQuerySecurity.class)
+            else if (type == PathAndQuerySecured.class)
             {
-                handlerAnnotations.pathAndQuerySecurity= (PathAndQuerySecurity) annotation;
+                handlerAnnotations.pathAndQuerySecurity= (PathAndQuerySecured) annotation;
             }
             else if (type == Test.class)
             {
