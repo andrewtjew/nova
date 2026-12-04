@@ -26,7 +26,7 @@
             <configuration>
               <transformers>
                 <transformer>
-                  <mainClass>org.nova.services.MessageRouter</mainClass>
+                  <mainClass>org.nova.services.Service</mainClass>
                 </transformer>
                 <transformer />
               </transformers>
