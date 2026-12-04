@@ -49,7 +49,7 @@ import org.nova.tracing.Trace;
         JSONContentReader.class
 })
 @ContentWriters({JSONContentWriter.class,HtmlElementWriter.class})
-public class MessageRouter extends ServerApplication
+public class Service extends ServerApplication
 {
     static class EndPointMap extends ExpireMap<String,String> 
     {
@@ -78,11 +78,11 @@ public class MessageRouter extends ServerApplication
     
     public static void main(String[] args) throws Throwable
     {
-        new ServerApplicationRunner().run(args,(coreEnvironment,operatorServer)->{return new MessageRouter(coreEnvironment,operatorServer);});
+        new ServerApplicationRunner().run(args,(coreEnvironment,operatorServer)->{return new Service(coreEnvironment,operatorServer);});
     }
 
 
-    public MessageRouter(CoreEnvironment coreEnvironment,HttpTransport operatorServer) throws Throwable
+    public Service(CoreEnvironment coreEnvironment,HttpTransport operatorServer) throws Throwable
     {
         super("MessageRouter", coreEnvironment,operatorServer);
     }

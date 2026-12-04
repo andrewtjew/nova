@@ -30,8 +30,8 @@ import com.azure.core.annotation.QueryParam;
 
 public class OperatorController
 {
-    final private MessageRouter messageRouter;
-    public OperatorController(MessageRouter messageRouter) throws Exception
+    final private Service messageRouter;
+    public OperatorController(Service messageRouter) throws Exception
     {
         this.messageRouter=messageRouter;
         MenuBar menuBar=this.messageRouter.getMenuBar();
