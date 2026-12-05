@@ -30,11 +30,13 @@ import com.azure.core.annotation.QueryParam;
 
 public class OperatorController
 {
-    final private Service messageRouter;
-    public OperatorController(Service messageRouter) throws Exception
+    final private MessageRouter messageRouter;
+    final private Service service;
+    public OperatorController(Service service) throws Exception
     {
-        this.messageRouter=messageRouter;
-        MenuBar menuBar=this.messageRouter.getMenuBar();
+        this.messageRouter=service.getMessageRouter();
+        this.service=service;
+        MenuBar menuBar=service.getMenuBar();
         menuBar.add("/namespaces/view", "View","View Route Namespaces");
         menuBar.add("/servers/view", "View","View Servers");
     }
@@ -42,7 +44,7 @@ public class OperatorController
     @Path("/namespaces/view")
     public Element viewRouteMapcs(Trace parent) throws Throwable
     {
-        OperatorPage page=this.messageRouter.buildOperatorPage("Namespaces");
+        OperatorPage page=this.service.buildOperatorPage("Namespaces");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
         for (var namespace:this.messageRouter.getNamespaces())
         {
@@ -55,7 +57,7 @@ public class OperatorController
     @Path("/routes/view")
     public Element viewRoutes(Trace parent,@QueryParam("namespace") String namespace) throws Throwable
     {
-        OperatorPage page=this.messageRouter.buildOperatorPage("Routes");
+        OperatorPage page=this.service.buildOperatorPage("Routes");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
         var entries=this.messageRouter.getEndPoints("user");
         for (var entry:entries.entrySet())
@@ -95,7 +97,7 @@ public class OperatorController
     @Path("/servers/view")
     public Element viewServers(Trace parent) throws Throwable
     {
-        OperatorPage page=this.messageRouter.buildOperatorPage("Servers");
+        OperatorPage page=this.service.buildOperatorPage("Servers");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
         table.setHeader("Server","Last Updated","Computer","Processor","Physical Memory","Runtime Memory","StorageCapacity");
         var entries=this.messageRouter.getServers();
