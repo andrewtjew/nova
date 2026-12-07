@@ -10,6 +10,7 @@ import org.apache.http.entity.InputStreamEntity;
 import org.eclipse.jetty.http.HttpStatus;
 import org.nova.collections.ExpireMap;
 import org.nova.concurrent.TimeBase;
+import org.nova.concurrent.TimerRunnable;
 import org.nova.concurrent.TimerScheduler;
 import org.nova.concurrent.TimerTask;
 import org.nova.configuration.Configuration;
@@ -64,9 +65,10 @@ public class Service extends ServerApplication
         super("MessageRouter", coreEnvironment,operatorServer);
     }
 
-    MessageRouter messageRouter;
-    Connector connector;
+    private MessageRouter messageRouter;
+    private Connector connector;
     
+    static final String RECEIVE_PATH="/$/receive";
     
     public void onStart(Trace parent) throws Throwable
     {
@@ -75,10 +77,44 @@ public class Service extends ServerApplication
         this.connector = new MySqlConnector(parent,getTraceManager(), getLogger(),
                 "dev", "password", true,mySql);
 
-        this.messageRouter=new MessageRouter(this);
+        this.messageRouter=new MessageRouter(parent,this);
         this.getOperatorServer().registerHandlers(new OperatorController(this));
 
         this.getPublicServer().registerHandlers(messageRouter);
+        
+        
+        if (isTest())
+        {
+            int port=configuration.getIntegerValue("HttpServer.public.port");
+            
+            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"test",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
+            {
+                @Override
+                public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable
+                {
+                    var request=context.getHttpServletRequest();
+                    var contentType=request.getContentType();
+                    System.out.println("----- Receive: identifier="+identifier+" contentType="+contentType);
+                    if (contentType!=null)
+                    {
+                        contentType=contentType.toLowerCase();
+                        if (contentType.startsWith("text/")||contentType.startsWith("application/json")||contentType.startsWith("application/xml"))
+                        {
+                            request.getInputStream().transferTo(System.out);
+                        }
+                    }
+                }
+            };
+            testMessageRouterService.registerReceiveHandler(getPublicServer(), RECEIVE_PATH);
+//            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
+//            {
+//                @Override
+//                public void run(Trace parent, TimerTask event) throws Throwable
+//                {
+//                    testMessageRouterService.open(parent, "test");
+//                }
+//            });
+        }
     }
 
     public MessageRouter getMessageRouter()

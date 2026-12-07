@@ -19,10 +19,8 @@ import org.nova.http.server.annotations.ContentEncoders;
 import org.nova.http.server.annotations.ContentWriters;
 import org.nova.http.server.annotations.GET;
 import org.nova.http.server.annotations.Path;
+import org.nova.http.server.annotations.QueryParam;
 import org.nova.tracing.Trace;
-
-import com.azure.core.annotation.QueryParam;
-
 
 @ContentDecoders(GzipContentDecoder.class)
 @ContentEncoders(GzipContentEncoder.class)
@@ -59,10 +57,12 @@ public class OperatorController
     {
         OperatorPage page=this.service.buildOperatorPage("Routes");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        var entries=this.messageRouter.getEndPoints("user");
+        table.setHeader("Namespace","Identifier","End Point","Last Updated");
+        var entries=this.messageRouter.getEndPoints(namespace);
         for (var entry:entries.entrySet())
         {
-            table.addRow(entry.getKey(),entry.getValue());
+            var value=entry.getValue();
+            table.addRow(namespace,entry.getKey(),value.endPoint(),value.lastUpdated().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         }
         return page;        
     }
@@ -99,19 +99,22 @@ public class OperatorController
     {
         OperatorPage page=this.service.buildOperatorPage("Servers");
         OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        table.setHeader("Server","Last Updated","Computer","Processor","Physical Memory","Runtime Memory","StorageCapacity");
+        table.setHeader("Server","Last Updated","Computer","Hardware","Processor","Physical Memory","Runtime Memory","StorageCapacity");
         var entries=this.messageRouter.getServers();
         for (var entry:entries.entrySet())
         {
             var value=entry.getValue();
             var status=value.status();
             
-
             NameValueList computer=new NameValueList(new Length_(6,Unit_.em),false);
-            computer.add("Name:",status.computerName);
+            computer.add("Name:",status.hostName);
+            computer.add("OS:",status.operatingSystem);
             computer.add("Model:",status.computerModel);
-            computer.add("Processor:",status.processor);
-            computer.add("Frequency:",toGhz(status.processorMaximumFrequency));
+            
+            NameValueList hardware=new NameValueList(new Length_(6,Unit_.em),false);
+            hardware.add("Processor:",status.processor);
+            hardware.add("MAC:",status.macAddress);
+            hardware.add("Frequency:",toGhz(status.processorMaximumFrequency));
 
             NameValueList processor=new NameValueList(new Length_(12,Unit_.em),false);
             processor.add("Used:",toPercentage(MessageRouterService.adjustLoad(status,0.3)));
@@ -141,6 +144,7 @@ public class OperatorController
             
             table.addRow(entry.getKey(),updated,
                     computer,
+                    hardware,
                     processor,
                     physicalMemory,
                     runtimeMemory,

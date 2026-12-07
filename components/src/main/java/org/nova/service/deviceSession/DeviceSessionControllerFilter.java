@@ -262,7 +262,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                 }
                 if (Debug.ENABLE && DEBUG && DEBUG_SECURITY_ACCESS_DENIED)
                 {
-                    Debugging.log(LOG_CATEGORY_DEBUG, "PathAndQuerySecurity abnormal: key="+requestMethod.getKey()+", method="+Debugging.toString(requestMethod.getMethod())+", pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context),LogLevel.ERROR);
+                    Debugging.log(LOG_CATEGORY_DEBUG, "PathAndQuerySecurity abnormal: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", key="+requestMethod.getKey()+", method="+Debugging.toString(requestMethod.getMethod()),LogLevel.ERROR);
                 }
                 return dispatchInvalidQuery(parent, context,deviceSession);
             }

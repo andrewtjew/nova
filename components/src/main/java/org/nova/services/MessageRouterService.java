@@ -16,10 +16,12 @@ import org.nova.http.client.HttpClientFactory;
 import org.nova.http.client.PathAndQuery;
 import org.nova.http.server.Context;
 import org.nova.http.server.HeaderParam;
+import org.nova.http.server.HttpServer;
 import org.nova.http.server.annotations.POST;
 import org.nova.http.server.annotations.QueryParam;
 import org.nova.json.ObjectMapper;
 import org.nova.tracing.Trace;
+import org.nova.utils.Utils;
 
 import oshi.SystemInfo;
 public abstract class MessageRouterService
@@ -44,7 +46,10 @@ public abstract class MessageRouterService
         this.defaultNamespace=defaultNamespace;
         
         var hardware=this.systemInfo.getHardware();
-        this.status.computerName=InetAddress.getLocalHost().getHostName();
+        var os=this.systemInfo.getOperatingSystem();
+        this.status.hostName=InetAddress.getLocalHost().getHostName();
+        this.status.macAddress=Utils.getMacAddress();
+        this.status.operatingSystem=os.getFamily()+" "+os.getVersionInfo().getVersion();
         this.status.computerModel=hardware.getComputerSystem().getModel();
         this.status.logicalProcessors=hardware.getProcessor().getLogicalProcessorCount();
         this.status.physicalProcessors=hardware.getProcessor().getPhysicalProcessorCount();
@@ -69,6 +74,11 @@ public abstract class MessageRouterService
     {
         this(scheduler,defaultNamespace,30000,workStore,endPoint,receiveEndPoint,new HttpClientConfiguration());
     }
+    public void registerReceiveHandler(HttpServer server,String path) throws Throwable
+    {
+        var method=this.getClass().getMethod("receive", Trace.class,Context.class,String.class,String.class);
+        server.registerHandler(path, this, method);
+    }
     
     public void update(Trace parent) throws Throwable
     {
@@ -78,6 +88,7 @@ public abstract class MessageRouterService
             this.status.physicalMemoryAvailable=this.systemInfo.getHardware().getMemory().getAvailable();
             this.status.storageAvailable=Files.getFileStore(Paths.get(workStore)).getUsableSpace();
             this.status.load=this.systemInfo.getHardware().getProcessor().getSystemCpuLoad(1000);
+            this.status.created=System.currentTimeMillis();
             post(parent,"/update",this.status);
         }
         catch (Throwable t)
@@ -150,10 +161,6 @@ public abstract class MessageRouterService
     public void receive(Trace parent,Context context,@QueryParam("namespace") String namespace,@QueryParam("identifier") String identifier) throws Throwable
     {
         this.onReceive(parent,context,namespace,identifier);
-    }
-    public Method getReceiveMethod() throws Throwable
-    {
-        return this.getClass().getMethod("receive", Trace.class,Context.class,String.class,String.class);
     }
 
     public static double adjustLoad(ServerStatus status,double hyperThreadingFactor)

@@ -233,6 +233,7 @@ public class Accessor extends Resource
     }
 	public int executeUpdate(Trace parent, String traceCategoryOverride, Object[] parameters,String sql) throws Throwable
 	{
+	    System.out.println("executeUpdate: "+sql);
 		try (AccessorTraceContext context = new AccessorTraceContext(this, parent, traceCategoryOverride,sql))
 		{
 			try

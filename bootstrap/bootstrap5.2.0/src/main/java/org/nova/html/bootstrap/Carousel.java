@@ -28,6 +28,10 @@ import org.nova.html.tags.div;
 import org.nova.html.tags.script;
 import org.nova.html.tags.span;
 
+/*
+ * To autoplay, carousel must have id.
+ */
+
 public class Carousel extends StyleComponent<Carousel>
 {
     private Item inner;
@@ -36,8 +40,7 @@ public class Carousel extends StyleComponent<Carousel>
     
     public Carousel()
     {
-        super("div","carousel");
-        attr("data-bs-ride","carousel");
+        super("div","carousel slide");
         this.inner=returnAddInner(new Item()).addClass("carousel-inner");
     }
     public Item inner()
@@ -66,6 +69,11 @@ public class Carousel extends StyleComponent<Carousel>
         return this;
     }
     
+    public Carousel autoplay()
+    {
+        attr("data-bs-ride","carousel");
+        return this;
+    }
     
 //    //This sets a fixed caption for all Items.
 //    public Carousel set(CarouselCaption caption)

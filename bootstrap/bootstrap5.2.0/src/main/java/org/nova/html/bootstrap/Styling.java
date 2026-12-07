@@ -170,6 +170,10 @@ public interface Styling<ELEMENT>
     {
         return buildClass("valid-feedback");
     }
+    public default ELEMENT color(StyleColor value)
+    {
+        return buildClass("color",value);
+    }
     public default ELEMENT bg(StyleColor value,double opacity)
     {
         getElement().style("--bs-bg-opacity:"+opacity+";");

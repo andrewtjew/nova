@@ -50,15 +50,6 @@ public class ExpireMap<KEY,VALUE>
 		this.generations=(HashMap<KEY,VALUE>[]) new HashMap<?,?>[generations];
 		this.expirable=expiring;
 	}
-//    public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations,Expiring<KEY, VALUE> expirable) throws Exception
-//    {
-//        this(generations,expirable);
-//        start(timerScheduler,categoryOverride,maxAgeMs);
-//    }
-//    public ExpireMap(String categoryOverride,TimerScheduler timerScheduler,long maxAgeMs,int generations) throws Exception
-//    {
-//        this(categoryOverride,timerScheduler,maxAgeMs,generations,null);
-//    }
 
 	public void clear()
 	{

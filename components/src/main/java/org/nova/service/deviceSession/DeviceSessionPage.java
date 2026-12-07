@@ -37,10 +37,10 @@ public class DeviceSessionPage extends Content
     {
         addInner(new DocType(docType));
         this.html=returnAddInner(new html());
-//        this.html.style("height:100%;");
         this.head=this.html.returnAddInner(new Head());
         this.body=this.html.returnAddInner(new body());
- //       this.body.style("height:100%;");
+//        this.html.style("height:100%;");
+//        this.body.style("height:100%;");
     }
     
     public DeviceSessionPage()

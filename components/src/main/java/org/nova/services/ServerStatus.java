@@ -2,7 +2,9 @@ package org.nova.services;
 
 public class ServerStatus
 {
-    public String computerName;
+    public String operatingSystem;
+    public String macAddress;
+    public String hostName;
     public String computerModel;
     public int logicalProcessors;
     public int physicalProcessors;
@@ -15,6 +17,8 @@ public class ServerStatus
     public long physicalMemoryAvailable;
     public String processor;
     public long processorMaximumFrequency;
+    public String meters;
+    public long created;
     
     
 
