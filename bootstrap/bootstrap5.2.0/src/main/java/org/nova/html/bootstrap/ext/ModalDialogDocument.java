@@ -19,51 +19,71 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  ******************************************************************************/
-package org.nova.html.Chartjs;
+package org.nova.html.bootstrap.ext;
 
+import org.nova.html.bootstrap.ModalBody;
+import org.nova.html.bootstrap.ModalContent;
+import org.nova.html.bootstrap.ModalDialog;
+import org.nova.html.bootstrap.ModalFooter;
+import org.nova.html.bootstrap.ModalHeader;
 import org.nova.html.elements.Composer;
-import org.nova.html.elements.Element;
-import org.nova.html.tags.canvas;
-import org.nova.html.tags.script;
-import org.nova.json.ObjectMapper;
 
-public class ScatterChart extends Element
+public class ModalDialogDocument extends ModalDialog
 {
-    final private canvas canvas;
-    final private String id;
-    private ScatterType type;
+    final private ModalContent content;
+    protected ModalHeader header;
+    protected ModalFooter footer;
+    protected ModalBody body;
     
-    public ScatterChart(String id,int width,int height)
+    public ModalDialogDocument()
     {
-        this.canvas=new canvas().id(id).width(width).height(height);
-        this.id=id;
-        this.type=new ScatterType();
+        this.content=this.returnAddInner(new ModalContent());
     }
     
-    public void setData(Data data)
+    public ModalHeader header()
     {
-        this.type.data=data;
+        if (this.header==null)
+        {
+            this.header=new ModalHeader();
+        }
+        return this.header;
     }
-    
-    public String script() throws Throwable
+    public ModalFooter footer()
     {
-        String data=ObjectMapper.writeObjectToString(this.type);
-        
-        StringBuilder sb=new StringBuilder();
-        String ctx=this.id+"_idx";
-        sb.append("var "+ctx+"=document.getElementById('"+this.id+"');");
-        sb.append("var "+this.id+"=new Chart("+ctx+",");
-        sb.append(data);
-        sb.append(");");
-        return sb.toString();
+        if (this.footer==null)
+        {
+            this.footer=new ModalFooter();
+        }
+        return this.footer;
     }
-    
+    public ModalBody body()
+    {
+        if (this.body==null)
+        {
+            this.body=new ModalBody();
+        }
+        return this.body;
+    }
+    public ModalContent modalContent()
+    {
+        return this.content;
+    }
     @Override
     public void compose(Composer composer) throws Throwable
     {
-        composer.compose(this.canvas);
-        script script=new script();
-        script.addInner(script());
-        composer.compose(script);
+        if (this.header!=null)
+        {
+            this.content.addInner(this.header);
+        }
+        if (this.body!=null)
+        {
+            this.content.addInner(this.body);
+        }
+        if (this.footer!=null)
+        {
+            this.content.addInner(this.footer);
+        }
+        
+        super.compose(composer);
     }
 }

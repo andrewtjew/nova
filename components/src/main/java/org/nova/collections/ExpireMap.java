@@ -50,6 +50,10 @@ public class ExpireMap<KEY,VALUE>
 		this.generations=(HashMap<KEY,VALUE>[]) new HashMap<?,?>[generations];
 		this.expirable=expiring;
 	}
+    public ExpireMap(int generations) throws Exception
+    {
+        this(generations,null);
+    }
 
 	public void clear()
 	{
