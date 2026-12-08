@@ -28,14 +28,14 @@ import org.nova.html.bootstrap.ModalFooter;
 import org.nova.html.bootstrap.ModalHeader;
 import org.nova.html.elements.Composer;
 
-public class ModalDialogDocument extends ModalDialog
+public class CompositeModalDialog extends ModalDialog
 {
     final private ModalContent content;
     protected ModalHeader header;
     protected ModalFooter footer;
     protected ModalBody body;
     
-    public ModalDialogDocument()
+    public CompositeModalDialog()
     {
         this.content=this.returnAddInner(new ModalContent());
     }

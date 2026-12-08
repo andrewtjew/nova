@@ -30,11 +30,11 @@ import org.nova.html.bootstrap.ModalHeader;
 
 public class CompositeModal extends Modal
 {
-    final protected ModalDialogDocument compositeModalDialog;
+    final protected CompositeModalDialog compositeModalDialog;
     
     public CompositeModal()
     {
-        this.compositeModalDialog=returnAddInner(new ModalDialogDocument());
+        this.compositeModalDialog=returnAddInner(new CompositeModalDialog());
         
     }
     
