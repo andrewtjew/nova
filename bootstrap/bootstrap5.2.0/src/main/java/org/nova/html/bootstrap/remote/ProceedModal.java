@@ -6,13 +6,13 @@ import org.nova.html.bootstrap.ButtonComponent;
 import org.nova.html.bootstrap.classes.Display;
 import org.nova.html.bootstrap.classes.Justify;
 import org.nova.html.bootstrap.classes.StyleColor;
-import org.nova.html.bootstrap.ext.ModalDocument;
+import org.nova.html.bootstrap.ext.CompositeModal;
 import org.nova.html.bootstrap.ext.SpinnerButton;
 import org.nova.html.ext.HtmlUtils;
 import org.nova.html.remote.RemoteForm;
 
 
-public class ProceedModal extends ModalDocument
+public class ProceedModal extends CompositeModal
 {
     final private ButtonComponent<?> proceedButton;
     public ProceedModal(String id,String title,String message,ButtonComponent<?> cancelButton,ButtonComponent<?> proceedButton) throws Throwable

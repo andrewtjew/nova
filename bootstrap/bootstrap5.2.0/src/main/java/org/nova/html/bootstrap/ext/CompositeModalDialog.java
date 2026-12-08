@@ -21,43 +21,69 @@
  ******************************************************************************/
 package org.nova.html.bootstrap.ext;
 
-import org.nova.html.bootstrap.Modal;
 import org.nova.html.bootstrap.ModalBody;
 import org.nova.html.bootstrap.ModalContent;
 import org.nova.html.bootstrap.ModalDialog;
 import org.nova.html.bootstrap.ModalFooter;
 import org.nova.html.bootstrap.ModalHeader;
+import org.nova.html.elements.Composer;
 
-public class ModalDocument extends Modal
+public class CompositeModalDialog extends ModalDialog
 {
-    final private ModalDialogDocument modalDialogDocument;
+    final private ModalContent content;
+    ModalHeader header;
+    ModalFooter footer;
+    ModalBody body;
     
-    public ModalDocument()
+    public CompositeModalDialog()
     {
-        this.modalDialogDocument=returnAddInner(new ModalDialogDocument());
-        
+        this.content=this.returnAddInner(new ModalContent());
     }
     
     public ModalHeader header()
     {
-        return this.modalDialogDocument.header();
-    }
-    public ModalDialog modalDialog()
-    {
-        return this.modalDialogDocument;
+        if (this.header==null)
+        {
+            this.header=new ModalHeader();
+        }
+        return this.header;
     }
     public ModalFooter footer()
     {
-        return this.modalDialogDocument.footer();
+        if (this.footer==null)
+        {
+            this.footer=new ModalFooter();
+        }
+        return this.footer;
     }
     public ModalBody body()
     {
-        return this.modalDialogDocument.body();
+        if (this.body==null)
+        {
+            this.body=new ModalBody();
+        }
+        return this.body;
     }
     public ModalContent modalContent()
     {
-        return this.modalDialogDocument.modalContent();
+        return this.content;
     }
-    
-    
+    @Override
+    public void compose(Composer composer) throws Throwable
+    {
+        if (this.header!=null)
+        {
+            this.content.addInner(this.header);
+        }
+        if (this.body!=null)
+        {
+            this.content.addInner(this.body);
+        }
+        if (this.footer!=null)
+        {
+            this.content.addInner(this.footer);
+        }
+        
+        super.compose(composer);
+    }
 }
