@@ -302,11 +302,11 @@ public abstract class DeviceSessionControllerFilter extends Filter
                         {
                             if (sessionRequestHandling!=null)
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
+                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
                             }
                             else
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "State Handling: method="+Debugging.toString(requestMethod.getMethod())+", no state");
+                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", no state");
                             }
                         }
                     }

@@ -348,18 +348,16 @@ namespace nova.ui.remote
     export  class RemoteSearchSelect
     {
         private inputElement:HTMLInputElement;
-        private action:string;
-        private remoteStateBinding:string;
         private id:string;
         private optionIndex:number;
         private selectedOptionElement:HTMLElement;
         private selectedColor="bg-secondary";
         private blur:boolean=false;
+        private options:string;
 
-        constructor(remoteStateBinding:string,action:string,id:string)
+        constructor(options:string,id:string)
         {
-            this.remoteStateBinding=remoteStateBinding;
-            this.action=action;
+            this.options=options;
             this.id=id;
             this.inputElement=document.getElementById(id) as HTMLInputElement;
             this.optionIndex=-1;
@@ -401,7 +399,7 @@ namespace nova.ui.remote
             {
                 return;
             }
-            var pathAndQuery=this.action+"/options?"+this.remoteStateBinding+"&search="+encodeURIComponent(this.inputElement.value);
+            var pathAndQuery=this.options+"&search="+encodeURIComponent(this.inputElement.value);
             console.log("path:"+pathAndQuery);
             this.optionIndex=-1;
             if (this.selectedOptionElement!=null)

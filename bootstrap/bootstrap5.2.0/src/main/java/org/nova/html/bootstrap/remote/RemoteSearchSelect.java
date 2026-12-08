@@ -13,7 +13,9 @@ import org.nova.html.bootstrap.classes.StyleColor;
 import org.nova.html.bootstrap.ext.Icon;
 import org.nova.html.enums.autocomplete;
 import org.nova.html.ext.HtmlUtils;
+import org.nova.html.ext.Script;
 import org.nova.html.remote.RemoteResponse;
+import org.nova.html.remote.Remote;
 import org.nova.html.remote.RemoteObjectBinding;
 import org.nova.html.tags.script;
 import org.nova.http.client.PathAndQuery;
@@ -24,10 +26,10 @@ import org.nova.http.server.annotations.StateParam;
 import org.nova.tracing.Trace;
 
 
-public abstract class RemoteSearchSelect<STATE extends RemoteObjectBinding> extends RemoteObjectItem
+public abstract class RemoteSearchSelect extends RemoteObjectItem
 {
     public static final String PATH = "/$/RemoteSearchSelect";
-
+    
     final private Item options;
     final private String instanceName;
     final private InputText inputText;
@@ -54,12 +56,15 @@ public abstract class RemoteSearchSelect<STATE extends RemoteObjectBinding> exte
         this.inputText.onkeydown(instanceName+".processKeydown(event);");
         this.inputText.onblur(instanceName+".processBlur(event);");
         this.inputText.onfocus(instanceName+".post();");
-        returnAddInner(new script()).addInner(js_new());
+        var script=js_new();
+        returnAddInner(new Script(script));
     }
     
-    public String js_new()
+    public String js_new() throws Throwable
     {
-        return HtmlUtils.js_new(instanceName, "nova.ui.remote."+RemoteSearchSelect.class.getSimpleName(), this.getQueryBinding() ,PATH,this.inputText.id());
+        var options=bind(new PathAndQuery(PATH+"/options")).toString();
+        String script=instanceName+"=new nova.ui.remote."+RemoteSearchSelect.class.getSimpleName()+"('"+options+"','"+this.inputText.id()+"');";
+        return script;
     }
     static public class OptionResult
     {
@@ -77,27 +82,25 @@ public abstract class RemoteSearchSelect<STATE extends RemoteObjectBinding> exte
     }
     
     
-    public abstract OptionResult getOptions(Trace parent,STATE state,String search) throws Throwable;
-    public abstract RemoteResponse onSelect(Trace parent,STATE state,int index) throws Throwable;
+    public abstract OptionResult getOptions(Trace parent,String search) throws Throwable;
+    public abstract RemoteResponse onSelect(Trace parent,int index) throws Throwable;
     
     @POST
     @Path(PATH+"/options")
-    public RemoteResponse options(Trace parent,
-            @StateParam STATE state,
-        @QueryParam("search") String search
+    public RemoteResponse options(Trace parent,@QueryParam("search") String search
         ) throws Throwable
     {
         Item content=new Item();
-        OptionResult options=getOptions(parent,state,search);
+        OptionResult options=getOptions(parent,search);
         if (options!=null)
         {
           for (int i=0;i<options.options.size();i++)
           {
               String option=options.options.get(i);
-//              Item item=content.returnAddInner(new Item()).px(3).py(1).id(this.inputText.id()+"-option-"+i).addClass("active-input").onclick(Remote.js_postStatic(new PathAndQuery(PATH+"/select").addQuery(this.getRemoteStateBinding().getStateKey(), id()).addQuery("index",i).toString()));
               Item item=content.returnAddInner(new Item()).px(3).py(1).id(this.inputText.id()+"-option-"+i).addClass("active-input");
-//              item.onclick(Remote.js_postStatic(new PathAndQuery(PATH+"/select").addQuery(this.getRemoteStateBinding().getStateKey(), id()).addQuery("index",i).toString()));
-              item.onclick(bind(new PathAndQuery(PATH+"/select")).toString());
+              var select=bind(new PathAndQuery(PATH+"/select").addQuery("index", i)).toString();
+              
+              item.onclick(Remote.js_postStatic(select));
               item.returnAddInner(new Item()).addInner(option);
           }
           if (options.tooMany!=null)
@@ -114,11 +117,10 @@ public abstract class RemoteSearchSelect<STATE extends RemoteObjectBinding> exte
     @POST
     @Path(PATH+"/select")
     public RemoteResponse select(Trace parent,
-            @StateParam STATE state,
         @QueryParam("index") int index 
         ) throws Throwable
     {
-        return onSelect(parent, state,index);
+        return onSelect(parent, index);
     }
     
     public InputText input()

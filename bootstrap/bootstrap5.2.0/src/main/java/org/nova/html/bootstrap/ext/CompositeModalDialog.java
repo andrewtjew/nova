@@ -31,9 +31,9 @@ import org.nova.html.elements.Composer;
 public class CompositeModalDialog extends ModalDialog
 {
     final private ModalContent content;
-    ModalHeader header;
-    ModalFooter footer;
-    ModalBody body;
+    protected ModalHeader header;
+    protected ModalFooter footer;
+    protected ModalBody body;
     
     public CompositeModalDialog()
     {
