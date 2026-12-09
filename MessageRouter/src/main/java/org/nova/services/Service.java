@@ -81,6 +81,7 @@ public class Service extends ServerApplication
         this.getOperatorServer().registerHandlers(new OperatorController(this));
 
         this.getPublicServer().registerHandlers(messageRouter);
+        this.getPublicServer().registerHandlers(new AdministratorController(this));
         
         
         if (isTest())

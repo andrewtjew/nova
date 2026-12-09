@@ -23,14 +23,9 @@ package org.nova.html.properties;
 
 public class Color_
 {
-    static public record oklch(float lightness,float chroma,float hue)
-    {
-    }
-    
-    
-    
-    
-    
+//    static public record oklch(float lightness,float chroma,float hue)
+//    {
+//    }
     final private String value;
     public Color_(String value)
     {

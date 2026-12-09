@@ -6,6 +6,7 @@ import org.nova.frameworks.OperatorPage;
 import org.nova.frameworks.ServerOperatorPages.OperatorTable;
 import org.nova.html.elements.Element;
 import org.nova.html.elements.HtmlElementWriter;
+import org.nova.html.ext.Page;
 import org.nova.html.operator.MenuBar;
 import org.nova.html.operator.NameValueList;
 import org.nova.html.properties.Length_;
@@ -28,135 +29,62 @@ import org.nova.http.server.annotations.GET;
 import org.nova.http.server.annotations.Path;
 import org.nova.http.server.annotations.QueryParam;
 import org.nova.tracing.Trace;
+import org.nova.html.bootstrap.*;
+import org.nova.html.chartJs_3_4.BarChart;
+import org.nova.html.chartJs_3_4.Chart;
+import org.nova.html.chartJs_3_4.ChartType;
+import org.nova.html.chartJs_3_4.Dataset;
+import org.nova.html.chartJs_3_4.LineChart;
+import org.nova.html.chartJs_3_4.Point;
+import org.nova.html.chartJs_3_4.Scale;
+import org.nova.html.chartJs_3_4.ScaleType;
+import org.nova.html.chartJs_3_4.ScatterChart;
 
 @ContentWriters({HtmlElementWriter.class,RemoteResponseWriter.class,JSONContentWriter.class})
 @ContentReaders({JSONContentReader.class})
 @ContentEncoders({BrotliContentEncoder.class,DeflaterContentEncoder.class,GzipContentEncoder.class })
 public class AdministratorController
 {
-    final private MessageRouter messageRouter;
     final private Service service;
     public AdministratorController(Service service) throws Exception
     {
-        this.messageRouter=service.getMessageRouter();
         this.service=service;
-        MenuBar menuBar=service.getMenuBar();
-        menuBar.add("/namespaces/view", "View","View Route Namespaces");
-        menuBar.add("/servers/view", "View","View Servers");
     }
     @GET
-    @Path("/namespaces/view")
+    @Path("/test")
     public Element viewRouteMapcs(Trace parent) throws Throwable
     {
-        OperatorPage page=this.service.buildOperatorPage("Namespaces");
-        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        for (var namespace:this.messageRouter.getNamespaces())
+        var page=new BootStrapPage();
+        page.head().addInner(Chart.SCRIPT);
         {
-            table.addRow(new a().href("/routes/view?namespace="+namespace).addInner(namespace));
+            var chart=new LineChart();
+            chart.labels("Red","Blue","Yellow","Green","Purple","Orange");
+            chart.data(new double[]{12,19,3,5,2,3});
+            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
+            item.addInner(chart);
         }
-        return page;        
-    }
-
-    @GET
-    @Path("/routes/view")
-    public Element viewRoutes(Trace parent,@QueryParam("namespace") String namespace) throws Throwable
-    {
-        OperatorPage page=this.service.buildOperatorPage("Routes");
-        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        table.setHeader("Namespace","Identifier","End Point","Last Updated");
-        var entries=this.messageRouter.getEndPoints(namespace);
-        for (var entry:entries.entrySet())
         {
-            var value=entry.getValue();
-            table.addRow(namespace,entry.getKey(),value.endPoint(),value.lastUpdated().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            var chart=new ScatterChart();
+            chart.labels(1,2,3,4,5,6);
+            chart.data(new Point[]{new Point(1,12),new Point(2,19),new Point(1,3),new Point(4,5),new Point(5,2),new Point(6,3)});
+            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
+            item.addInner(chart);
         }
-        return page;        
-    }
-    
-    static String toGB(long bytes)
-    {
-        double gb=bytes/1024.0/1024.0/1024.0;
-        return String.format("%.2f GB",gb);
-    }
-
-    static String toPercentage(long amount,long total)
-    {
-        double percentage=amount*100.0/total;
-        return String.format("%.2f%%",percentage);
-    }
-
-    static String toPercentage(double amount)
-    {
-        return String.format("%.2f%%",amount*100.0);
-    }
-    
-    
-    static String toGhz(long frequency)
-    {
-        double ghz=frequency/1000000000.0;
-        return String.format("%.2f GHz",ghz);
-    } 
-    
-    
-    
-    @GET
-    @Path("/servers/view")
-    public Element viewServers(Trace parent) throws Throwable
-    {
-        OperatorPage page=this.service.buildOperatorPage("Servers");
-        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        table.setHeader("Server","Last Updated","Computer","Hardware","Processor","Physical Memory","Runtime Memory","StorageCapacity");
-        var entries=this.messageRouter.getServers();
-        for (var entry:entries.entrySet())
         {
-            var value=entry.getValue();
-            var status=value.status();
+            var chart=new BarChart();
+            chart.labels("Red","Blue","Yellow","Green","Purple","Orange");
+            chart.data(new double[]{12,19,3,5,2,3});
+            chart.yAxisID("xAxis");
             
-            NameValueList computer=new NameValueList(new Length_(6,Unit_.em),false);
-            computer.add("Name:",status.hostName);
-            computer.add("OS:",status.operatingSystem);
-            computer.add("Model:",status.computerModel);
+            Scale scale=new Scale();
+            scale.type=ScaleType.logarithmic;
             
-            NameValueList hardware=new NameValueList(new Length_(6,Unit_.em),false);
-            hardware.add("Processor:",status.processor);
-            hardware.add("MAC:",status.macAddress);
-            hardware.add("Frequency:",toGhz(status.processorMaximumFrequency));
-
-            NameValueList processor=new NameValueList(new Length_(12,Unit_.em),false);
-            processor.add("Used:",toPercentage(MessageRouterService.adjustLoad(status,0.3)));
-            processor.add("Load:",toPercentage(status.load));
-            processor.add("Logical:",status.logicalProcessors);
-            processor.add("Physical:",status.physicalProcessors);
-
-            NameValueList physicalMemory=new NameValueList(new Length_(7,Unit_.em),false);
-            physicalMemory.add("Used:",toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
-            physicalMemory.add("Capacity:",toGB(status.physicalMemoryCapacity));
-            physicalMemory.add("Available:",toGB(status.physicalMemoryAvailable));
+            chart.setScale("xAxis", scale);
             
-            NameValueList runtimeMemory=new NameValueList(new Length_(7,Unit_.em),false);
-            runtimeMemory.add("Used:",toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
-            runtimeMemory.add("Capacity:",toGB(status.runtimeMemoryCapacity));
-            runtimeMemory.add("Available:",toGB(status.runtimeMemoryAvailable));
-
-            NameValueList storage=new NameValueList(new Length_(7,Unit_.em),false);
-            storage.add("Used:",toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
-            storage.add("Capacity:",toGB(status.storageCapacity));
-            storage.add("Available:",toGB(status.storageAvailable));
-            
-
-            
-            var updated=value.lastUpdated().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            
-            
-            table.addRow(entry.getKey(),updated,
-                    computer,
-                    hardware,
-                    processor,
-                    physicalMemory,
-                    runtimeMemory,
-                    storage
-                    );
+            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
+            item.addInner(chart);
         }
+        
         return page;        
     }
 }
