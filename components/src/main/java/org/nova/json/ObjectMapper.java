@@ -827,7 +827,7 @@ public class ObjectMapper
 
     public static String writeObjectToString(Object object) throws Throwable
     {
-        return writeObjectToString(false,4096,object);
+        return writeObjectToString(4096,object);
     }
 
 //    public static String writeObjectToStringUsingDefaultFormatting(Object object) throws Throwable
@@ -836,11 +836,11 @@ public class ObjectMapper
 //    }
 
 
-    static public String writeObjectToString(boolean javascript,int initalStringBufferSize,Object object) throws Throwable
+    static public String writeObjectToString(int initalStringBufferSize,Object object) throws Throwable
     {
         if (object!=null)
         {
-            StringBuilderTargetWriter targetWriter=new StringBuilderTargetWriter(javascript,initalStringBufferSize);
+            StringBuilderTargetWriter targetWriter=new StringBuilderTargetWriter(initalStringBufferSize);
             Writer writer=getWriter(object.getClass());
             writer.write(targetWriter, object);
             return targetWriter.getString();

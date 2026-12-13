@@ -24,10 +24,8 @@ package org.nova.json;
 public class StringBuilderTargetWriter extends TargetWriter
 {
     final private StringBuilder stringBuffer;
-    final private boolean javascript;
-    public StringBuilderTargetWriter(boolean javascript,int capacity)
+    public StringBuilderTargetWriter(int capacity)
     {
-        this.javascript=javascript;
         this.stringBuffer=new StringBuilder(capacity);
     }
     public void write(char character) throws Throwable
