@@ -1,18 +1,33 @@
 package org.nova.services;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 import org.nova.frameworks.OperatorPage;
 import org.nova.frameworks.ServerOperatorPages.OperatorTable;
 import org.nova.html.elements.Element;
 import org.nova.html.elements.HtmlElementWriter;
+import org.nova.html.enums.link_rel;
+import org.nova.html.ext.HtmlUtils;
+import org.nova.html.ext.LiteralHtml;
 import org.nova.html.ext.Page;
+import org.nova.html.ext.Script;
+import org.nova.html.ext.Text;
 import org.nova.html.operator.MenuBar;
 import org.nova.html.operator.NameValueList;
 import org.nova.html.properties.Length_;
 import org.nova.html.properties.Unit_;
+import org.nova.html.remote.Remote;
+import org.nova.html.remote.RemoteElement;
+import org.nova.html.remote.RemoteResponse;
 import org.nova.html.remote.RemoteResponseWriter;
 import org.nova.html.tags.a;
+import org.nova.html.tags.link;
+import org.nova.html.tags.script;
+import org.nova.http.client.PathAndQuery;
 import org.nova.http.server.BrotliContentEncoder;
 import org.nova.http.server.DeflaterContentEncoder;
 import org.nova.http.server.GzipContentDecoder;
@@ -26,65 +41,372 @@ import org.nova.http.server.annotations.ContentReaders;
 import org.nova.http.server.annotations.ContentWriters;
 import org.nova.http.server.annotations.Filters;
 import org.nova.http.server.annotations.GET;
+import org.nova.http.server.annotations.POST;
 import org.nova.http.server.annotations.Path;
+import org.nova.http.server.annotations.PathAndQuerySecured;
 import org.nova.http.server.annotations.QueryParam;
+import org.nova.http.server.annotations.StateParam;
+import org.nova.service.deviceSession.DeviceSession;
+import org.nova.services.ServerMonitor.ServerStatusHistory;
 import org.nova.tracing.Trace;
+import org.nova.html.DataTables.DataTableOptions;
 import org.nova.html.bootstrap.*;
-import org.nova.html.chartJs_3_4.BarChart;
+import org.nova.html.bootstrap.classes.FontWeight;
+import org.nova.html.bootstrap.classes.StyleColor;
+import org.nova.html.bootstrap.classes.TextAlign;
+import org.nova.html.bootstrap.ext.LeftRightHeader;
+import org.nova.html.bootstrap.ext.DataTables.DataTable;
+import org.nova.html.bootstrap.remote.RemoteItem;
 import org.nova.html.chartJs_3_4.Chart;
 import org.nova.html.chartJs_3_4.ChartType;
 import org.nova.html.chartJs_3_4.Dataset;
-import org.nova.html.chartJs_3_4.LineChart;
-import org.nova.html.chartJs_3_4.Point;
+import org.nova.html.chartJs_3_4.Options;
+import org.nova.html.chartJs_3_4.DataPoint;
 import org.nova.html.chartJs_3_4.Scale;
 import org.nova.html.chartJs_3_4.ScaleType;
-import org.nova.html.chartJs_3_4.ScatterChart;
 
 @ContentWriters({HtmlElementWriter.class,RemoteResponseWriter.class,JSONContentWriter.class})
 @ContentReaders({JSONContentReader.class})
 @ContentEncoders({BrotliContentEncoder.class,DeflaterContentEncoder.class,GzipContentEncoder.class })
+@Filters({ControllerFilter.class})
+//@PathAndQuerySecured(true)
 public class AdministratorController
 {
+    final static String PATH="/$/admin";
+    static class Page extends BootStrapPage
+    {
+        LeftRightHeader headerBar;
+        Item content;
+        public Page(String title) throws Throwable
+        {
+            super();
+            head().addInner(new script().src("https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"));
+            head().addInner(new DataTable.PageBindings());
+            head().addInner(new script().src("/resources/html/js/nova/nova-remote.js"));
+            this.head().addInner(Chart.SCRIPT);
+
+            this.headerBar=this.body().returnAddInner(new LeftRightHeader());
+            this.headerBar.py(2).px(2).bg(StyleColor.primary).text(StyleColor.light).fs(5);
+            this.headerBar.addToLeft(new Text(title));
+            this.headerBar.returnAddToRight(new LinkButton()).color(StyleColor.light).addInner("Servers").href(new PathAndQuery(PATH+"/servers/tables").toString());
+            this.headerBar.returnAddToRight(new LinkButton()).color(StyleColor.light).addInner("Graphs").href(new PathAndQuery(PATH+"/servers/graphs").toString());
+            
+            
+            this.content=this.body().returnAddInner(new Item()).px(2);
+        }
+        public Item content()
+        {
+            return this.content;
+        }
+    }
+    
+    
     final private Service service;
+    final private ServerMonitor serverMonitor;
     public AdministratorController(Service service) throws Exception
     {
         this.service=service;
+        this.serverMonitor=service.getServerMonitor();
     }
+
     @GET
     @Path("/test")
+    @PathAndQuerySecured(false)
     public Element viewRouteMapcs(Trace parent) throws Throwable
     {
-        var page=new BootStrapPage();
+        Options options=new Options();
+//        options.animation(false);
+        var page=new Page("Test Charts");
         page.head().addInner(Chart.SCRIPT);
         {
-            var chart=new LineChart();
+            var chart=new Chart(ChartType.LINE,options);
             chart.labels("Red","Blue","Yellow","Green","Purple","Orange");
-            chart.data(new double[]{12,19,3,5,2,3});
-            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
+            
+            Dataset dataset=new Dataset();
+            dataset.label("My First Dataset");
+            dataset.data(new double[]{12,19,3,5,2,3});
+            chart.dataset(dataset);
+            
+            Item item=page.content().returnAddInner(new Item()).style("width:600px;height:400px;");
             item.addInner(chart);
         }
-        {
-            var chart=new ScatterChart();
-            chart.labels(1,2,3,4,5,6);
-            chart.data(new Point[]{new Point(1,12),new Point(2,19),new Point(1,3),new Point(4,5),new Point(5,2),new Point(6,3)});
-            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
-            item.addInner(chart);
-        }
-        {
-            var chart=new BarChart();
-            chart.labels("Red","Blue","Yellow","Green","Purple","Orange");
-            chart.data(new double[]{12,19,3,5,2,3});
-            chart.yAxisID("xAxis");
-            
-            Scale scale=new Scale();
-            scale.type=ScaleType.logarithmic;
-            
-            chart.setScale("xAxis", scale);
-            
-            Item item=page.body().returnAddInner(new Item()).style("width:600px;height:400px;");
-            item.addInner(chart);
-        }
+//        {
+//            var chart=new ScatterChart(options);
+//            chart.labels(1,2,3,4,5,6);
+//            chart.data(new Point[]{new Point(1,12),new Point(2,19),new Point(1,3),new Point(4,5),new Point(5,2),new Point(6,3)});
+//            Item item=page.content().returnAddInner(new Item()).style("width:600px;height:400px;");
+//            item.addInner(chart);
+//        }
+//        {
+//            var chart=new BarChart(options);
+//            chart.labels("Red","Blue","Yellow","Green","Purple","Orange");
+//            chart.data(new double[]{12,19,3,5,2,3});
+//            chart.yAxisID("xAxis");
+//            
+//            Scale scale=new Scale();
+//            scale.type=ScaleType.logarithmic;
+//            
+////            chart.setScale("xAxis", scale);
+//            
+//            Item item=page.content().returnAddInner(new Item()).style("width:600px;height:400px;");
+//            item.addInner(chart);
+//        }
         
         return page;        
     }
+    
+    @GET
+    @Path("/")
+    @PathAndQuerySecured(false)
+    public Element root(Trace parent) throws Throwable
+    {
+        var page=new Page("Server Monitor");
+        return page;
+    }
+    
+    static double toPercentage(long amount,long total)
+    {
+        return amount*100.0/total;
+    }
+
+    static double toPercentage(double amount)
+    {
+        return amount*100;
+    }
+
+    static String toPercentageString(long amount,long total)
+    {
+        double percentage=amount*100.0/total;
+        return String.format("%.2f%%",percentage);
+    }
+
+    static String format(double value)
+    {
+        return String.format("%.2f%%",value);
+    }
+    
+    
+    
+    
+    public static double adjustLoad(ServerStatus status,double hyperThreadingFactor)
+    {
+        double efficiency=(status.logicalProcessors-status.physicalProcessors)*hyperThreadingFactor+status.physicalProcessors;
+        return status.load*status.logicalProcessors/efficiency;
+    }
+    
+    static class ServerTable extends DataTable
+    {
+        public ServerTable(DataTableOptions options,ServerStatus[] servers) throws Throwable
+        {
+            super(options);
+            
+            
+        }
+    }
+    
+    
+    @GET
+    @Path(PATH+"/servers/tables")
+    public Element serversTables(Trace parent) throws Throwable
+    {
+        var page=new Page("Servers");
+        
+        var servers=page.content().returnAddInner(new Item()).w(100).id("servers");
+        
+        var js=Remote.js_postStatic(PATH+"/servers/tables");
+        page.content.addInner(new Script(js));
+        String script=HtmlUtils.js_setInterval(10000, js);
+        page.content.addInner(new Script(script));
+
+        return page;
+    }
+
+    @POST
+    @Path(PATH+"/servers/tables")
+    public RemoteResponse respondWithServersTables(Trace parent) throws Throwable
+    {
+        Item content=new Item().w(100);
+        var map=this.serverMonitor.getServerStatusHistoryMaps();
+        
+        DataTableOptions options=new DataTableOptions();
+        options.searching=false;
+        options.paging=false;
+        options.info=false;
+        options.ordering=false;
+        DataTable table=new DataTable(options,"Namespace","Host Name","Updated","Processor","Physical Mem","Runtime Mem","Storage","");
+        content.addInner(table);
+        synchronized(map)
+        {
+            for (var namespaceMap:map.entrySet())
+            {
+                var namespace=namespaceMap.getKey();
+                var histories=namespaceMap.getValue();
+                
+                for (var keyHistory:histories.entrySet())
+                {                
+                    var key=keyHistory.getKey();
+                    var history=keyHistory.getValue();
+                    var status=history.getMostRecent();
+                    if (status!=null)
+                    {
+                        LocalDateTime created=LocalDateTime.ofEpochSecond(status.created/1000, 0, ZoneOffset.UTC);
+                        String processorUsed=format(toPercentage(adjustLoad(status,0.3)));
+                        String memoryUsed=format(toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
+                        String runtimeMemoryUsed=format(toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
+                        String storageUsed=format(toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
+                        String href=new PathAndQuery("/server/history").addQuery("namespace", namespace).addQuery("hostName", key.hostName()).addQuery("macAddress", key.macAddress()).toString();
+                     
+                        table.body().addRow(namespace,key.hostName(),created
+                                ,processorUsed,memoryUsed,runtimeMemoryUsed,storageUsed
+                                ,new LinkButton().color(StyleColor.primary).addInner(new LiteralHtml("&vellip;")).href(href));
+                        
+                        
+                    }
+                    else
+                    {
+                        table.body().addRow(namespace,key.hostName(),"","");
+                    }
+                }
+            }
+        }        
+        RemoteResponse response=new RemoteResponse();
+        response.script(table.js_new());
+        response.innerHtml("servers", table);
+        return response;
+    }
+    
+    static class ChartContainer extends Item
+    {
+        public ChartContainer(String title,ArrayList<String> labels,ArrayList<Double> data) throws Throwable
+        {
+            Scale percentageScale=new Scale();
+            percentageScale.min(0).max(110);
+            Options percentageOptions=new Options();
+            percentageOptions.animation(false);
+//            percentageOptions.scale("y", percentageScale);
+            percentageOptions.onClick();
+
+            p(2).mb(5);
+            w(100).style("height:40em;");
+            Item titleItem=this.returnAddInner(new Item()).w(100).text(TextAlign.center);
+            titleItem.addInner(title).fs(5);
+            
+            DataPoint points[]=new DataPoint[data.size()];
+            for (int i=0;i<data.size();i++)
+            {
+                points[i]=new DataPoint(labels.get(i),data.get(i));
+                points[i].setKeyValue("url",new PathAndQuery("/server/history").addQuery("hostName", labels.get(i)).toString());
+            }
+
+            var chart=new Chart(ChartType.BAR,percentageOptions);
+            chart.style("width:100%;height:100%;");
+            Dataset dataset=new Dataset();
+            dataset.label("");
+            dataset.data(points);
+//            dataset.data(data.toArray(new Double[data.size()]));
+//            chart.labels(labels.toArray(new String[labels.size()]));
+            chart.dataset(dataset);
+            this.addInner(chart);
+            addInner(new Script(chart.js_new()));
+            
+        }
+    }
+    
+    
+    @GET
+    @Path(PATH+"/servers/graphs")
+    public Element serversGraphs(Trace parent,@StateParam DeviceSession deviceSesion) throws Throwable
+    {
+        var page=new Page("Servers");
+        
+        page.content().returnAddInner(new Item()).w(100).id("content");
+        
+        var js=Remote.js_postStatic(PATH+"/servers/graphs");
+        page.content.addInner(new Script(js));
+//        String script=HtmlUtils.js_setInterval(10000, js);
+//        page.content.addInner(new Script(script));
+
+        return page;
+    }
+
+    @POST
+    @Path(PATH+"/servers/graphs")
+    public RemoteResponse respondWithServersGraphs(Trace parent,@StateParam DeviceSession deviceSesion) throws Throwable
+    {
+        RemoteResponse response=new RemoteResponse();
+
+        Item content=new Item().w(100);
+        var map=this.serverMonitor.getServerStatusHistoryMaps();
+
+        Scale percentageScale=new Scale();
+        percentageScale.min(0).max(110);
+        Options percentageOptions=new Options();
+        percentageOptions.animation(false);
+        percentageOptions.scale("y", percentageScale);
+
+        Options options=new Options();
+        options.animation(false);
+
+        
+        ArrayList<String> scripts=new ArrayList<>();
+        
+        synchronized(map)
+        {
+            for (var namespaceMap:map.entrySet())
+            {
+                var namespace=namespaceMap.getKey();
+                Item container=content.returnAddInner(new Item()).w(100).border(1).rounded().my(2);
+                Item heading=container.returnAddInner(new Item()).w(100).text(TextAlign.center).color(StyleColor.light).px(2).py(1).fs(3).fw(FontWeight.bold);   
+                heading.addInner("Namespace: "+namespace);
+                var histories=namespaceMap.getValue();
+
+                
+                ArrayList<String> labels=new ArrayList<>();
+                ArrayList<Double> processorData=new ArrayList<>();
+                ArrayList<Double> physicalMemData=new ArrayList<>();
+                ArrayList<Double> runtimeMemData=new ArrayList<>();
+                ArrayList<Double> storageData=new ArrayList<>();
+                
+                
+                for (var keyHistory:histories.entrySet())
+                {                
+                    var key=keyHistory.getKey();
+                    var history=keyHistory.getValue();
+                    var status=history.getMostRecent();
+                    if (status!=null)
+                    {
+                        LocalDateTime created=LocalDateTime.ofEpochSecond(status.created/1000, 0, ZoneOffset.UTC);
+                        labels.add(status.hostName);
+                        
+                        processorData.add(toPercentage(adjustLoad(status,0.3)));
+                        physicalMemData.add(toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
+                        runtimeMemData.add(toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
+                        storageData.add(toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
+//                        String href=new PathAndQuery("/server/history").addQuery("namespace", namespace).addQuery("hostName", key.hostName()).addQuery("macAddress", key.macAddress()).toString();
+                     
+                    }
+                    else
+                    {
+                    }
+                }
+                container.returnAddInner(new ChartContainer("Processor Usage",labels,processorData));
+
+                container.returnAddInner(new ChartContainer("Physical Memory",labels,physicalMemData));
+                
+                container.returnAddInner(new ChartContainer("Runtime Memory",labels,runtimeMemData));
+                
+                container.returnAddInner(new ChartContainer("Storage",labels,storageData));
+
+                
+            }
+        }        
+        response.innerHtml("content", content);
+        for (var script:scripts)
+        {
+//            System.out.println(script);
+//            response.script(script);
+        }
+        return response;
+    }
+    
 }

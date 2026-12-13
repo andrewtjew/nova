@@ -298,7 +298,7 @@ public class Trace implements AutoCloseable
 	}
     public double getActiveS()
     {
-        return ((double)getActiveS())/1.0e9;
+        return ((double)getActiveNs())/1.0e9;
     }
     public double getDurationS()
     {

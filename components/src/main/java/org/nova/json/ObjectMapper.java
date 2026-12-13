@@ -42,6 +42,7 @@ import java.util.TreeMap;
 
 import org.nova.annotations.Alias;
 import org.nova.utils.FileUtils;
+import org.nova.utils.TypeUtils;
 
 public class ObjectMapper
 {
@@ -50,10 +51,45 @@ public class ObjectMapper
     static final Options DEFAULT_OPTIONS=new Options();
     
     
+    static public class JavascriptString
+    {
+        final String string;
+        public JavascriptString(String string)
+        {
+            this.string=string;
+        }
+    }
+    
+    static class StaticWriters extends HashMap<Class<?>,Writer>
+    {
+        private static final long serialVersionUID = 1L;
+        public StaticWriters()
+        {
+            put(String.class, new StringWriter());
+            put(Boolean.class, new PrimitiveWriter());
+            put(Integer.class, new PrimitiveWriter());
+            put(Long.class, new PrimitiveWriter());
+            put(Float.class, new PrimitiveWriter());
+            put(Double.class, new PrimitiveWriter());
+            put(ObjectMap.class, new ObjectMapWriter());
+            put(LocalDate.class, new LocalDateWriter());
+            put(LocalTime.class, new LocalTimeWriter());
+            put(LocalDateTime.class, new LocalDateTimeWriter());
+            put(Byte.class, new PrimitiveWriter());
+            put(Character.class, new PrimitiveWriter());
+            put(Short.class, new PrimitiveWriter());
+            put(BigDecimal.class, new PrimitiveWriter());
+            put(ValueString.class, new ValueStringWriter());
+            put(JavascriptString.class, new JavascriptStringWriter());
+            put(java.lang.Enum.class, new EnumWriter());
+        }
+    }
+    
     
     final static private HashMap<String, FieldWriter[]> FIELD_WRITERS=new HashMap<>();
     final static private HashMap<String, Writer> WRITERS=new HashMap<>();
-
+    final static private StaticWriters STATIC_WRITERS=new StaticWriters();
+    
     static abstract class Writer
     {
         abstract void write(TargetWriter writer,Object object) throws Throwable;
@@ -71,6 +107,14 @@ public class ObjectMapper
         {
             ValueString value=(ValueString)object;
             targetWriter.writeString(value.get());
+        }
+    }
+    static class JavascriptStringWriter extends  Writer
+    {
+        void write(TargetWriter targetWriter,Object object) throws Throwable
+        {
+            JavascriptString value=(JavascriptString)object;
+            targetWriter.write(value.string);
         }
     }
     static class StringWriter extends  Writer
@@ -178,74 +222,78 @@ public class ObjectMapper
             {
                 writer=new StringWriter();
             }
-            else if (type.isArray())
-            {
-                writer=getArrayWriter(type.getComponentType());
-            }
             else if (type.isEnum())
             {
                 writer=new EnumWriter();
             }
-            //May want to use a hashmap...
-            else if (type == Boolean.class)
+            else if (type.isArray())
+            {
+                writer=getArrayWriter(type.getComponentType());
+            }
+            //StaticWriter can replace if statements below. But we will keep the if statements as JVM is still better at optimizing these if statements than HashMap lookups.
+            else if (object instanceof Boolean)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == Integer.class)
+            else if (object instanceof Integer)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == Long.class)
+            else if (object instanceof Long)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == Float.class)
+            else if (object instanceof Float)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == Double.class)
+            else if (object instanceof Double)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == Byte.class)
+            else if (object instanceof ObjectMap)
             {
-                writer=new PrimitiveWriter();
+                writer=new ObjectMapWriter();
             }
-            else if (type == Character.class)
-            {
-                writer=new PrimitiveWriter();
-            }
-            else if (type == Short.class)
-            {
-                writer=new PrimitiveWriter();
-            }
-            else if (type == java.lang.Enum.class)
-            {
-                writer=new EnumWriter();
-            }
-            else if (type==LocalDate.class)
+            else if (object instanceof LocalDate)
             {
                 writer=new LocalDateWriter();
             }
-            else if (type==LocalTime.class)
+            else if (object instanceof LocalTime)
             {
                 writer=new LocalTimeWriter();
             }
-            else if (type==LocalDateTime.class)
+            else if (object instanceof LocalDateTime)
             {
                 writer=new LocalDateTimeWriter();
             }
-            else if (type == BigDecimal.class)
+            else if (object instanceof  Byte)
             {
                 writer=new PrimitiveWriter();
             }
-            else if (type == ValueString.class)
+            else if (object instanceof  Character)
+            {
+                writer=new PrimitiveWriter();
+            }
+            else if (object instanceof  Short)
+            {
+                writer=new PrimitiveWriter();
+            }
+            else if (object instanceof  BigDecimal)
+            {
+                writer=new PrimitiveWriter();
+            }
+            else if (object instanceof  ValueString)
             {
                 writer=new ValueStringWriter();
             }
-            else if (type == ObjectMap.class)
+            else if (object instanceof  JavascriptString)
             {
-                writer=new ObjectMapWriter();
+                writer=new JavascriptStringWriter();
+            }
+            else if (object instanceof java.lang.Enum)
+            {
+                writer=new EnumWriter();
             }
             if (writer!=null)
             {
@@ -520,6 +568,8 @@ public class ObjectMapper
         }
     }
     
+    
+    
     static class FieldWriter
     {
         final Field field;
@@ -529,6 +579,18 @@ public class ObjectMapper
         {
             this.writer=writer;
             this.field = field;
+//            Key key=field.getAnnotation(Key.class);
+//            if (key!=null)
+//            {
+//                this.jsonName = field.getName() + ':';
+//                return;
+//            }
+//            if (field.getType()==JavascriptString.class)
+//            {
+//                this.jsonName = field.getName() + ':';
+//                return;
+//            }
+            
             Alias alias=field.getAnnotation(Alias.class);
             if (alias!=null)
             {
@@ -765,7 +827,7 @@ public class ObjectMapper
 
     public static String writeObjectToString(Object object) throws Throwable
     {
-        return writeObjectToString(4096,object);
+        return writeObjectToString(false,4096,object);
     }
 
 //    public static String writeObjectToStringUsingDefaultFormatting(Object object) throws Throwable
@@ -774,11 +836,11 @@ public class ObjectMapper
 //    }
 
 
-    static public String writeObjectToString(int initalStringBufferSize,Object object) throws Throwable
+    static public String writeObjectToString(boolean javascript,int initalStringBufferSize,Object object) throws Throwable
     {
         if (object!=null)
         {
-            StringBuilderTargetWriter targetWriter=new StringBuilderTargetWriter(initalStringBufferSize);
+            StringBuilderTargetWriter targetWriter=new StringBuilderTargetWriter(javascript,initalStringBufferSize);
             Writer writer=getWriter(object.getClass());
             writer.write(targetWriter, object);
             return targetWriter.getString();

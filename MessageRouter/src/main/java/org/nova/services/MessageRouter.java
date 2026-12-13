@@ -75,54 +75,10 @@ public class MessageRouter
         }
     }
     
-    static public record Server(ServerStatus status, LocalDateTime lastUpdated)
-    {
-    }
-    
-    static public record ServerKey(String hostName,String macAddress)
-    {
-    }
-    
-    static public class ServerStatusHistory
-    {
-        final private LinkedList<ServerStatus> events;
-        final private long serverId;
-        
-        public ServerStatusHistory(long serverId)
-        {
-            this.serverId=serverId; 
-            this.events=new LinkedList<>();
-        }
-        
-        public int add(ServerStatus status,long minutes)
-        {
-            this.events.add(status);
-            long expiration=System.currentTimeMillis()-(minutes*60*1000L);
-            while (this.events.size()>0 && this.events.getFirst().created<expiration)
-            {
-                this.events.removeFirst();
-            }
-            return this.events.size();
-        }
-    }
-    
-    static public class ServerHistoryMap extends HashMap<ServerKey,ServerStatusHistory>
-    {
-
-        /**
-         * 
-         */
-        private static final long serialVersionUID = 1L;
-    }
-    
-    
     final private HashMap<String, EndPointMap> endPointMaps;
     
     final private HttpClient client;
-    final private ExpireMap<String, Server> servers;
     final private Service service;
-    final private ServerHistoryMap serverStatusHistoryMap;
-    final private long serverHistoryMinutes;
     
     public MessageRouter(Trace parent,Service service) throws Throwable
     {
@@ -133,11 +89,6 @@ public class MessageRouter
         long checkInterval=endPointExpiration/(GENERATIONS-1);
         this.endPointMaps=new HashMap<>();
         
-        long serverExpiration=configuration.getIntegerValue("MessageRouter.serverExpirationSeconds",40)*1000L;
-        this.servers=new ExpireMap<>(GENERATIONS,null);
-        this.servers.start(service.getTimerScheduler(),"serverMap",serverExpiration);
-        this.serverHistoryMinutes=configuration.getIntegerValue("MessageRouter.serverHistoryMinutes",60*36);
-        this.serverStatusHistoryMap=new ServerHistoryMap();
 
         HttpClientConfiguration httpClientConfiguration=new HttpClientConfiguration();
         httpClientConfiguration.maxConnections=1000;
@@ -210,19 +161,6 @@ public class MessageRouter
         }
     }
 
-    public Map<String,Server> getServers()
-    {
-        return this.servers.getEntries();
-    }
-    
-    @GET
-    @Path("/")
-    public Element root(Trace parent)
-    {
-        var page=new Page();
-        page.body().addInner(LocalDateTime.now().toString());
-        return page;
-    }
     
     @POST
     @Path("/open")
@@ -342,78 +280,4 @@ public class MessageRouter
         return endPoint.endPoint;
     }
     
-
-    @POST
-    @Path("/update")
-    public void update(Trace parent,Context context,@QueryParam("server") String server,@ContentParam ServerStatus status) throws Exception, Throwable
-    {
-        String host=context.getHttpServletRequest().getRemoteHost();
-        this.servers.put(host, new Server(status,LocalDateTime.now()));
-        
-        ServerKey key=new ServerKey(status.hostName,status.macAddress);
-        
-        try (var accessor=this.service.getConnector().openAccessor(parent))
-        {
-            synchronized(this.serverStatusHistoryMap)
-            {
-                ServerStatusHistory history=this.serverStatusHistoryMap.get(key);
-                long serverId;
-                if (history==null)
-                {
-                    var row=Select.source("server").columns("id").where("macAddress=? AND hostName=?",key.macAddress,key.hostName).executeOne(parent, accessor);
-                    if (row!=null)
-                    {
-                        serverId=row.getBIGINT("id");
-                    }
-                    else
-                    {
-                        serverId=Insert.table("server").value("macAddress",key.macAddress).value("hostName",key.hostName).executeAndReturnLongKey(parent, accessor);
-                    }
-                    history=new ServerStatusHistory(serverId);
-                    this.serverStatusHistoryMap.put(key,history);
-                }
-                else
-                {
-                    serverId=history.serverId;
-                }
-                history.add(status,this.serverHistoryMinutes);
-                Insert.table("status").value("serverId",serverId)
-                .value("created",new Timestamp(status.created))
-                .value("operatingSystem",status.operatingSystem)
-                .value("computerModel",status.computerModel)
-                .value("processor",status.processor)
-                .value("processorMaximumFrequency",status.processorMaximumFrequency)
-                .value("`load`",status.load)
-                .value("logicalProcessors",status.logicalProcessors)
-                .value("physicalProcessors",status.physicalProcessors)
-                .value("physicalMemoryCapacity",status.physicalMemoryCapacity)
-                .value("physicalMemoryAvailable",status.physicalMemoryAvailable)
-                .value("storageCapacity",status.storageCapacity)
-                .value("storageAvailable",status.storageAvailable)
-                .value("runtimeMemoryCapacity",status.runtimeMemoryCapacity)
-                .value("runtimeMemoryAvailable",status.runtimeMemoryAvailable)
-                .value("meters",status.meters)
-                .execute(parent, accessor);
-            }
-        }
-    }
-    
-//    @GET
-//    @Test
-//    @Path("/test")
-//    public Element test(Trace parent) throws Throwable
-//    {
-//        var page=new Page();
-//        String identifier="testIdentifier";
-//        this.testMessageRouterService.open(parent,identifier);
-//        page.body().returnAddInner(new p()).addInner("value="+this.endPoints.get(identifier));
-//        this.testMessageRouterService.close(parent,identifier);
-//        page.body().returnAddInner(new p()).addInner("value="+this.endPoints.get(identifier));
-//        this.testMessageRouterService.open(parent,identifier);
-//        page.body().returnAddInner(new p()).addInner("value="+this.endPoints.get(identifier));
-//        
-//        this.testMessageRouterService.send(parent,identifier,"text/plain","Test MessageRouterClient");
-//        page.body().addInner("sent: "+LocalDateTime.now().toString());
-//        return page;
-//    }   
 }

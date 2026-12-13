@@ -119,12 +119,12 @@ public abstract class DeviceSessionControllerFilter extends Filter
     }    
     
 
-    final private DeviceSessionManager deviceSessionManager;
-    final private String deviceSessionControllerPath;
-    final private String cookieName;
-    final private Integer cookieAge;
-    final private TokenGenerator tokenGenerator;
-    final private String defaultRedirect;
+    final protected DeviceSessionManager deviceSessionManager;
+    final protected String deviceSessionControllerPath;
+    final protected String cookieName;
+    final protected Integer cookieAge;
+    final protected TokenGenerator tokenGenerator;
+    final protected String defaultRedirect;
     
     public DeviceSessionControllerFilter(DeviceSessionManager deviceSessionManager,String deviceSessionControllerPath,String cookieName,Integer cookieAge,String defaultRedirect)
     {
@@ -226,6 +226,8 @@ public abstract class DeviceSessionControllerFilter extends Filter
             this.deviceSessionManager.add(parent, deviceSession);
             setCookieToken(context.getHttpServletResponse(), deviceSession.getSessionToken());
         }
+        
+        
         //deviceSesion is not null after this
         deviceSession.setContext(context);
         //System.out.println("session:"+deviceSession.getDeviceSessionId());
@@ -306,7 +308,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                             }
                             else
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", no state");
+                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod()));
                             }
                         }
                     }

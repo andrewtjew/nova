@@ -29,10 +29,12 @@ import org.nova.tracing.Trace;
 public class OperatorController
 {
     final private MessageRouter messageRouter;
+    final private ServerMonitor serverMonitor;
     final private Service service;
     public OperatorController(Service service) throws Exception
     {
         this.messageRouter=service.getMessageRouter();
+        this.serverMonitor=service.getServerMonitor();
         this.service=service;
         MenuBar menuBar=service.getMenuBar();
         menuBar.add("/namespaces/view", "View","View Route Namespaces");
@@ -73,13 +75,13 @@ public class OperatorController
         return String.format("%.2f GB",gb);
     }
 
-    static String toPercentage(long amount,long total)
+    static String toPercentageString(long amount,long total)
     {
         double percentage=amount*100.0/total;
         return String.format("%.2f%%",percentage);
     }
 
-    static String toPercentage(double amount)
+    static String toPercentageString(double amount)
     {
         return String.format("%.2f%%",amount*100.0);
     }
@@ -93,64 +95,65 @@ public class OperatorController
     
     
     
-    @GET
-    @Path("/servers/view")
-    public Element viewServers(Trace parent) throws Throwable
-    {
-        OperatorPage page=this.service.buildOperatorPage("Servers");
-        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
-        table.setHeader("Server","Last Updated","Computer","Hardware","Processor","Physical Memory","Runtime Memory","StorageCapacity");
-        var entries=this.messageRouter.getServers();
-        for (var entry:entries.entrySet())
-        {
-            var value=entry.getValue();
-            var status=value.status();
-            
-            NameValueList computer=new NameValueList(new Length_(6,Unit_.em),false);
-            computer.add("Name:",status.hostName);
-            computer.add("OS:",status.operatingSystem);
-            computer.add("Model:",status.computerModel);
-            
-            NameValueList hardware=new NameValueList(new Length_(6,Unit_.em),false);
-            hardware.add("Processor:",status.processor);
-            hardware.add("MAC:",status.macAddress);
-            hardware.add("Frequency:",toGhz(status.processorMaximumFrequency));
-
-            NameValueList processor=new NameValueList(new Length_(12,Unit_.em),false);
-            processor.add("Used:",toPercentage(MessageRouterService.adjustLoad(status,0.3)));
-            processor.add("Load:",toPercentage(status.load));
-            processor.add("Logical:",status.logicalProcessors);
-            processor.add("Physical:",status.physicalProcessors);
-
-            NameValueList physicalMemory=new NameValueList(new Length_(7,Unit_.em),false);
-            physicalMemory.add("Used:",toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
-            physicalMemory.add("Capacity:",toGB(status.physicalMemoryCapacity));
-            physicalMemory.add("Available:",toGB(status.physicalMemoryAvailable));
-            
-            NameValueList runtimeMemory=new NameValueList(new Length_(7,Unit_.em),false);
-            runtimeMemory.add("Used:",toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
-            runtimeMemory.add("Capacity:",toGB(status.runtimeMemoryCapacity));
-            runtimeMemory.add("Available:",toGB(status.runtimeMemoryAvailable));
-
-            NameValueList storage=new NameValueList(new Length_(7,Unit_.em),false);
-            storage.add("Used:",toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
-            storage.add("Capacity:",toGB(status.storageCapacity));
-            storage.add("Available:",toGB(status.storageAvailable));
-            
-
-            
-            var updated=value.lastUpdated().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            
-            
-            table.addRow(entry.getKey(),updated,
-                    computer,
-                    hardware,
-                    processor,
-                    physicalMemory,
-                    runtimeMemory,
-                    storage
-                    );
-        }
-        return page;        
-    }
+//    @GET
+//    @Path("/servers/view")
+//    public Element viewServers(Trace parent) throws Throwable
+//    {
+//        OperatorPage page=this.service.buildOperatorPage("Servers");
+//        OperatorTable table=page.content().returnAddInner(new OperatorTable(page.head()));
+//        table.setHeader("Server","Last Updated","Computer","Hardware","Processor","Physical Memory","Runtime Memory","StorageCapacity");
+//        var entries=this.serverMonitor.getServers();
+//        for (var entry:entries.entrySet())
+//        {
+//            var value=entry.getValue();
+//            var status=value.status();
+//            
+//            NameValueList computer=new NameValueList(new Length_(9,Unit_.em),false);
+//            computer.add("Namespace:",status.namespace);
+//            computer.add("Name:",status.hostName);
+//            computer.add("OS:",status.operatingSystem);
+//            computer.add("Model:",status.computerModel);
+//            
+//            NameValueList hardware=new NameValueList(new Length_(6,Unit_.em),false);
+//            hardware.add("Processor:",status.processor);
+//            hardware.add("MAC:",status.macAddress);
+//            hardware.add("Frequency:",toGhz(status.processorMaximumFrequency));
+//
+//            NameValueList processor=new NameValueList(new Length_(12,Unit_.em),false);
+//            processor.add("Used:",toPercentage(MessageRouterService.adjustLoad(status,0.3)));
+//            processor.add("Load:",toPercentage(status.load));
+//            processor.add("Logical:",status.logicalProcessors);
+//            processor.add("Physical:",status.physicalProcessors);
+//
+//            NameValueList physicalMemory=new NameValueList(new Length_(7,Unit_.em),false);
+//            physicalMemory.add("Used:",toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
+//            physicalMemory.add("Capacity:",toGB(status.physicalMemoryCapacity));
+//            physicalMemory.add("Available:",toGB(status.physicalMemoryAvailable));
+//            
+//            NameValueList runtimeMemory=new NameValueList(new Length_(7,Unit_.em),false);
+//            runtimeMemory.add("Used:",toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
+//            runtimeMemory.add("Capacity:",toGB(status.runtimeMemoryCapacity));
+//            runtimeMemory.add("Available:",toGB(status.runtimeMemoryAvailable));
+//
+//            NameValueList storage=new NameValueList(new Length_(7,Unit_.em),false);
+//            storage.add("Used:",toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
+//            storage.add("Capacity:",toGB(status.storageCapacity));
+//            storage.add("Available:",toGB(status.storageAvailable));
+//            
+//
+//            
+//            var updated=value.lastUpdated().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+//            
+//            
+//            table.addRow(entry.getKey(),updated,
+//                    computer,
+//                    hardware,
+//                    processor,
+//                    physicalMemory,
+//                    runtimeMemory,
+//                    storage
+//                    );
+//        }
+//        return page;        
+//    }
 }

@@ -1,5 +1,7 @@
 package org.nova.external.services;
 
+import org.nova.tracing.Trace;
+
 import com.openai.azure.credential.AzureApiKeyCredential;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
@@ -21,7 +23,7 @@ public class AzureChatCompletionService extends ChatCompletionService
     }
     
     @Override
-    public String complete(String systemMessage,String prompt)
+    public String complete(Trace parent,String systemMessage,String prompt)
     {
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
                 .model(ChatModel.of(this.deploymentName))

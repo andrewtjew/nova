@@ -1,5 +1,6 @@
 package org.nova.services;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +22,7 @@ import org.nova.http.client.HttpClientConfiguration;
 import org.nova.http.client.HttpClientFactory;
 import org.nova.http.client.PathAndQuery;
 import org.nova.http.server.Context;
+import org.nova.http.server.FileDownloadHandler;
 import org.nova.http.server.GzipContentDecoder;
 import org.nova.http.server.GzipContentEncoder;
 import org.nova.http.server.HeaderParam;
@@ -41,10 +43,13 @@ import org.nova.http.server.annotations.POST;
 import org.nova.http.server.annotations.Path;
 import org.nova.http.server.annotations.QueryParam;
 import org.nova.http.server.annotations.Test;
+import org.nova.json.MicroDomainPayload;
+import org.nova.service.deviceSession.DeviceSessionService;
 import org.nova.sqldb.Connector;
 import org.nova.sqldb.MySqlConfiguration;
 import org.nova.sqldb.MySqlConnector;
 import org.nova.tracing.Trace;
+
 
 @ContentDecoders(GzipContentDecoder.class)
 @ContentEncoders(GzipContentEncoder.class)
@@ -53,7 +58,7 @@ import org.nova.tracing.Trace;
         JSONContentReader.class
 })
 @ContentWriters({JSONContentWriter.class,HtmlElementWriter.class})
-public class Service extends ServerApplication
+public class Service extends DeviceSessionService
 {
     public static void main(String[] args) throws Throwable
     {
@@ -66,7 +71,9 @@ public class Service extends ServerApplication
     }
 
     private MessageRouter messageRouter;
+    private ServerMonitor serverMonitor;
     private Connector connector;
+    FileDownloadHandler fileDownloadHandler;
     
     static final String RECEIVE_PATH="/$/receive";
     
@@ -78,17 +85,31 @@ public class Service extends ServerApplication
                 "dev", "password", true,mySql);
 
         this.messageRouter=new MessageRouter(parent,this);
-        this.getOperatorServer().registerHandlers(new OperatorController(this));
-
         this.getPublicServer().registerHandlers(messageRouter);
+
+        this.serverMonitor=new ServerMonitor(parent,this);
+        this.getPublicServer().registerHandlers(serverMonitor);
+        
+        var controllerFilter=new ControllerFilter(this);
+        addDeviceSessionControllerFilter(getPublicServer(), ControllerFilter.DEVICE_SESSION_PATH, controllerFilter);
+
+        boolean cache=!isTest();
+        String fileDownloadRoot=getBaseDirectory()+File.separatorChar+"client";
+        this.fileDownloadHandler=new FileDownloadHandler(fileDownloadRoot, cache, cache?"public":null, 1_000_000,1_000_000); 
+        getPublicServer().registerBackServletHandlers(this.fileDownloadHandler);
+        
+        
+        this.getOperatorServer().registerHandlers(new OperatorController(this));
         this.getPublicServer().registerHandlers(new AdministratorController(this));
         
+//        var result=MicroDomainPayload.benchmarkWrite(parent, 5000000);
+//        System.out.println("MicroDomainPayload.benchmarkWrite result="+result.getActiveS());
         
         if (isTest())
         {
             int port=configuration.getIntegerValue("HttpServer.public.port");
             
-            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"test",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
+            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"testServerGroup","test",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
             {
                 @Override
                 public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable
@@ -106,6 +127,8 @@ public class Service extends ServerApplication
                     }
                 }
             };
+            
+            
             testMessageRouterService.registerReceiveHandler(getPublicServer(), RECEIVE_PATH);
 //            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
 //            {
@@ -117,7 +140,11 @@ public class Service extends ServerApplication
 //            });
         }
     }
-
+    public ServerMonitor getServerMonitor()
+    {
+        return this.serverMonitor;
+    }
+    
     public MessageRouter getMessageRouter()
     {
         return this.messageRouter;

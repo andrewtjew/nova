@@ -83,10 +83,6 @@ public abstract class CoreEnvironmentApplication
         return this.coreEnvironment.logWriter;
     }
     
-//    public SourceQueue<LogEntry> getLogQueue()
-//    {
-//        return this.coreEnvironment.getLogQueue();
-//    }
     public CoreEnvironment getCoreEnvironment()
     {
         return this.coreEnvironment;

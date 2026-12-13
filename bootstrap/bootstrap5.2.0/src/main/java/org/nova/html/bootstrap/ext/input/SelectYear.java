@@ -59,7 +59,7 @@ public class SelectYear extends Select
                 option.selected(equal);
             }
         }
-        if (selected==false)
+        if ((selected==false)&&(value!=null))
         {
             option option=returnAddInner(new option()).value(value);
             option.addInner(value);

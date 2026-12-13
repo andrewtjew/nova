@@ -38,7 +38,7 @@ public abstract class MessageRouterService
     final String defaultNamespace;    
     private ServerStatus status;
     
-    public MessageRouterService(TimerScheduler scheduler,String defaultNamespace,long keepAliveInterval,String workStore,String endPoint,String receiveEndPoint,HttpClientConfiguration configuration) throws Throwable
+    public MessageRouterService(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,long keepAliveInterval,String workStore,String endPoint,String receiveEndPoint,HttpClientConfiguration configuration) throws Throwable
     {
         this.systemInfo=new SystemInfo();
         this.workStore=workStore;
@@ -47,6 +47,7 @@ public abstract class MessageRouterService
         
         var hardware=this.systemInfo.getHardware();
         var os=this.systemInfo.getOperatingSystem();
+        this.status.namespace=serverNamespace;
         this.status.hostName=InetAddress.getLocalHost().getHostName();
         this.status.macAddress=Utils.getMacAddress();
         this.status.operatingSystem=os.getFamily()+" "+os.getVersionInfo().getVersion();
@@ -70,9 +71,9 @@ public abstract class MessageRouterService
         });
     }
 
-    public MessageRouterService(TimerScheduler scheduler,String defaultNamespace,String workStore,String endPoint,String receiveEndPoint) throws Throwable
+    public MessageRouterService(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,String workStore,String endPoint,String receiveEndPoint) throws Throwable
     {
-        this(scheduler,defaultNamespace,30000,workStore,endPoint,receiveEndPoint,new HttpClientConfiguration());
+        this(scheduler,serverNamespace,defaultNamespace,30000,workStore,endPoint,receiveEndPoint,new HttpClientConfiguration());
     }
     public void registerReceiveHandler(HttpServer server,String path) throws Throwable
     {

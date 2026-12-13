@@ -1,5 +1,7 @@
 package org.nova.html.chartJs_3_4;
 
+import org.nova.json.ObjectMap;
+
 public class Point
 {
     public Point(double x, double y)
@@ -7,9 +9,14 @@ public class Point
         this.x=x;
         this.y=y;
     }
-    public Point()
+    
+    public Point(String x, double y)
     {
+        this.x=x;
+        this.y=y;
     }
-    public double x;
-    public double y;
+    
+    Object x;
+    Object y;
+    
 }

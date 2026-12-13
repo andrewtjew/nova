@@ -3,6 +3,7 @@ package org.nova.service.deviceSession;
 import java.time.ZoneId;
 
 import org.nova.geo.LatitudeLongitude;
+import org.nova.html.remote.RemoteObjectBinding;
 import org.nova.http.server.Context;
 import org.nova.localization.CountryCode;
 import org.nova.sqldb.Connector;
@@ -11,7 +12,7 @@ import org.nova.sqldb.Select;
 import org.nova.sqldb.SqlUtils;
 import org.nova.tracing.Trace;
 
-abstract public class ConnectorDeviceSessionControllerFilter extends DeviceSessionControllerFilter
+abstract public class ConnectorDeviceSessionControllerFilter extends PageStateDeviceSessionControllerFilter
 {
     final private String deviceType;
     final private Connector connector;
@@ -20,10 +21,10 @@ abstract public class ConnectorDeviceSessionControllerFilter extends DeviceSessi
     public ConnectorDeviceSessionControllerFilter(String querySecurityKey,DeviceSessionManager deviceSessionManager,String deviceSessionControllerPath,String cookieName,Integer cookieAge,String defaultRedirect,String deviceType,Connector connector,long deviceSessionMaxAgeSeconds)
     {
         super(deviceSessionManager, deviceSessionControllerPath,cookieName,cookieAge,defaultRedirect);
-        this.querySecurityKey=querySecurityKey;
         this.deviceType=deviceType;
         this.connector=connector;
         this.deviceSessionMaxAgeSeconds=deviceSessionMaxAgeSeconds;
+        this.querySecurityKey=querySecurityKey;
     }
     @Override
     protected DeviceSession getDeviceSession(Trace parent, Context context, String token) throws Throwable
@@ -113,9 +114,8 @@ abstract public class ConnectorDeviceSessionControllerFilter extends DeviceSessi
                 transaction.commit();
 
                 return this.getDeviceSession(parent, context, token);
-//                DeviceSession deviceSession=new DeviceSession(this.querySecurityKey,deviceSessionId, token,language,position,countryCode,zoneId);
-//                return deviceSession;
             }
         }
     }
+    
 }

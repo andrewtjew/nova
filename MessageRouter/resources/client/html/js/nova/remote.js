@@ -135,14 +135,11 @@ var nova;
                 async: async,
                 dataType: "json",
                 cache: false,
-                data: data,
-                success: function (instructions, status, xhr) {
+                data: data, success: function (instructions, status, xhr) {
                     run(instructions);
-                },
-                error: function (xhr) {
+                }, error: function (xhr) {
                     alert("Error: " + xhr.status + " " + xhr.statusText);
-                }
-            });
+                } });
         }
         remote.call = call;
         function run(instructions) {
