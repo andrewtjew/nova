@@ -225,7 +225,7 @@ public class ServerMonitor
                 ServerStatusHistory history=map.get(key);
                 if (history==null)
                 {
-                    var row=Select.source("namespace join server on namespace.id=server.namespaceId").columns("namespaceId").where("macAddress=? AND hostName=? AND namespace=?",key.macAddress,key.hostName,status.namespace).executeOne(parent, accessor);
+                    var row=Select.source("namespace join server on namespace.id=server.namespaceId").columns("server.id").where("macAddress=? AND hostName=? AND namespace=?",key.macAddress,key.hostName,status.namespace).executeOne(parent, accessor);
                     if (row!=null)
                     {
                         serverId=row.getBIGINT("id");
@@ -260,7 +260,7 @@ public class ServerMonitor
                     .value("computerModel",status.computerModel)
                     .value("processor",status.processor)
                     .value("processorMaximumFrequency",status.processorMaximumFrequency)
-                    .value("`load`",status.load)
+                    .value("[load]",status.load)
                     .value("logicalProcessors",status.logicalProcessors)
                     .value("physicalProcessors",status.physicalProcessors)
                     .value("physicalMemoryCapacity",status.physicalMemoryCapacity)

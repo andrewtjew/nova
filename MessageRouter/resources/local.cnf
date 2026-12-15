@@ -1,0 +1,11 @@
+Application.Database.ConnectorAndMigrationConfiguration.mr=
+{ 
+	"user":"test"
+	,"passwordKey":"SqlServer.password.mr"
+	,"connectorConfiguration":
+	{
+		"host":"localhost"
+		,"database":"mr"
+		,"poolSize":4
+	}
+}

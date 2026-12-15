@@ -15,6 +15,7 @@ import org.nova.concurrent.TimerRunnable;
 import org.nova.concurrent.TimerScheduler;
 import org.nova.concurrent.TimerTask;
 import org.nova.configuration.Configuration;
+import org.nova.frameworks.ConnectorController;
 import org.nova.frameworks.CoreEnvironment;
 import org.nova.frameworks.ServerApplication;
 import org.nova.frameworks.ServerApplicationRunner;
@@ -80,9 +81,16 @@ public class Service extends DeviceSessionService
     public void onStart(Trace parent) throws Throwable
     {
         Configuration configuration=this.getConfiguration();
-        MySqlConfiguration mySql=new MySqlConfiguration("mr");
-        this.connector = new MySqlConnector(parent,getTraceManager(), getLogger(),
-                "dev", "password", true,mySql);
+        
+        ConnectorController connectorPages=new ConnectorController(this);
+        this.connector=connectorPages.createConnector(parent, "mr");
+        
+        if (this.connector==null)
+        {
+            MySqlConfiguration mySql=new MySqlConfiguration("mr");
+            this.connector = new MySqlConnector(parent,getTraceManager(), getLogger(),
+                    "dev", "password", true,mySql);
+        }
 
         this.messageRouter=new MessageRouter(parent,this);
         this.getPublicServer().registerHandlers(messageRouter);
@@ -130,14 +138,14 @@ public class Service extends DeviceSessionService
             
             
             testMessageRouterService.registerReceiveHandler(getPublicServer(), RECEIVE_PATH);
-//            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
-//            {
-//                @Override
-//                public void run(Trace parent, TimerTask event) throws Throwable
-//                {
-//                    testMessageRouterService.open(parent, "test");
-//                }
-//            });
+            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
+            {
+                @Override
+                public void run(Trace parent, TimerTask event) throws Throwable
+                {
+                    testMessageRouterService.open(parent, "test");
+                }
+            });
         }
     }
     public ServerMonitor getServerMonitor()
