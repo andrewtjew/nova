@@ -101,6 +101,10 @@ public class ServerMonitor
             }
             return null;
         }
+        public LinkedList<ServerStatus> getEvents()
+        {
+            return this.events;
+        }
     }
     
     static public class ServerHistoryMap extends HashMap<ServerKey,ServerStatusHistory>

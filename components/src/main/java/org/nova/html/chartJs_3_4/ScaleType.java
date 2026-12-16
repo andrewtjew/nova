@@ -5,7 +5,7 @@ public enum ScaleType
     linear("linear"), 
     logarithmic("logarithmic"), 
     category("category"),
-//    time("time"),
+    time("time"),
 //    timeseries("timeseries"),
     radialLinear("radialLinear"),
     

@@ -12,7 +12,10 @@ public class Chart extends canvas
 {
     final public static String CHART_JS_3_4="https://cdn.jsdelivr.net/npm/chart.js@3.4.1/dist/chart.min.js";
     final public static script SCRIPT=new script().src(CHART_JS_3_4);
+    final public static script SCRIPT_DATE_FNS=new script().src("https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js");
     
+    
+
     static public class Data
     {
         Object labels;
@@ -96,31 +99,7 @@ public class Chart extends canvas
         this.content.data.datasets=this.datasets.toArray(new Dataset[this.datasets.size()]);
         var script="new Chart(document.getElementById('"+this.id()+"'),"
                 +ObjectMapper.writeObjectToString(this.content)+");";
-
-//        var script="new Chart(document.getElementById('"+this.id()+"'),"+
-//                
-//                """
-// {
-//  type: 'bar',
-//  data: {
-//    labels: ['January', 'February', 'March'],
-//    datasets: [{
-//      label: 'Sales',
-//      data: [12, 19, 3]
-//    }]
-//  },
-//  options: {
-//    onClick: (event, elements) => {alert('Clicked on bar!');
-//    
-//    },
-//    onHover: (event, elements) => {
-//      // Change cursor to pointer when hovering over a clickable bar
-//      event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
-//    }
-//  }
-//});                
-//                """;
-        System.out.println(script);
+//        System.out.println(script);
         return script;
     }
 

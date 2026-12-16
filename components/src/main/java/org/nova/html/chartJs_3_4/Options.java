@@ -1,5 +1,6 @@
 package org.nova.html.chartJs_3_4;
 
+import org.nova.html.enums.target;
 import org.nova.json.ObjectMap;
 import org.nova.json.ObjectMapper.JavascriptString;
 import org.nova.json.ValueString;
@@ -10,6 +11,7 @@ public class Options
     ObjectMap scales;
     
     JavascriptString onClick;
+    JavascriptString onHover;
     
     public Options()
     {
@@ -30,13 +32,26 @@ public class Options
         return this;
     }
     
-    public Options onClick()
+    public Options onClick(String script)
     {
-        this.onClick=new JavascriptString(
-                "(event,activeElements,chart)=>{if (!activeElements.length) return;const { datasetIndex, index } = activeElements[0];const point = chart.data.datasets[datasetIndex].data[index];if (point?.url) {window.open(point.url, '_blank');}}");
-//        this.onclick="(event,activeElements,chart)=>{if (!activeElements.length) return;const { datasetIndex, index } = activeElements[0];const point = chart.data.datasets[datasetIndex].data[index];alert(5);}});";
-        
-  //      this.onClick=new JavascriptString("(event, elements) => {alert('Clicked on bar!');}");
+        this.onClick=new JavascriptString(script);
         return this;
     }
+ 
+    public Options onHover(String script)
+    {
+        this.onHover=new JavascriptString(script);
+        return this;
+    }
+ 
+    public static String js_openLink(String dataPointLinkName,target target)
+    {
+        return "(event,activeElements,chart)=>{if (!activeElements.length) return;const {datasetIndex, index}=activeElements[0];const point=chart.data.datasets[datasetIndex].data[index];if (point?."+dataPointLinkName+") {window.open(point."+dataPointLinkName+",'"+target+"');}}";
+    }
+    public static String js_hoverPointer()
+    {
+//        return "(event,chartElement)=>{event.native.target.style.cursor=chartElement[0]?'pointer':'default';}";
+        return "(event,elements)=>{const target=event.native?.target;if (target){target.style.cursor = elements.length?'pointer':'default';}}";
+    }
+    
 }

@@ -11,6 +11,7 @@ import org.nova.frameworks.ServerOperatorPages.OperatorTable;
 import org.nova.html.elements.Element;
 import org.nova.html.elements.HtmlElementWriter;
 import org.nova.html.enums.link_rel;
+import org.nova.html.enums.target;
 import org.nova.html.ext.HtmlUtils;
 import org.nova.html.ext.LiteralHtml;
 import org.nova.html.ext.Page;
@@ -47,6 +48,7 @@ import org.nova.http.server.annotations.PathAndQuerySecured;
 import org.nova.http.server.annotations.QueryParam;
 import org.nova.http.server.annotations.StateParam;
 import org.nova.service.deviceSession.DeviceSession;
+import org.nova.services.ServerMonitor.ServerKey;
 import org.nova.services.ServerMonitor.ServerStatusHistory;
 import org.nova.tracing.Trace;
 import org.nova.html.DataTables.DataTableOptions;
@@ -63,6 +65,9 @@ import org.nova.html.chartJs_3_4.Dataset;
 import org.nova.html.chartJs_3_4.Options;
 import org.nova.html.chartJs_3_4.DataPoint;
 import org.nova.html.chartJs_3_4.Scale;
+import org.nova.html.chartJs_3_4.Scale.DisplayFormats;
+import org.nova.html.chartJs_3_4.Scale.Time;
+import org.nova.html.chartJs_3_4.Scale.Title;
 import org.nova.html.chartJs_3_4.ScaleType;
 
 @ContentWriters({HtmlElementWriter.class,RemoteResponseWriter.class,JSONContentWriter.class})
@@ -84,6 +89,7 @@ public class AdministratorController
             head().addInner(new DataTable.PageBindings());
             head().addInner(new script().src("/resources/html/js/nova/nova-remote.js"));
             this.head().addInner(Chart.SCRIPT);
+            this.head().addInner(Chart.SCRIPT_DATE_FNS);
 
             this.headerBar=this.body().returnAddInner(new LeftRightHeader());
             this.headerBar.py(2).px(2).bg(StyleColor.primary).text(StyleColor.light).fs(5);
@@ -259,8 +265,6 @@ public class AdministratorController
                         table.body().addRow(namespace,key.hostName(),created
                                 ,processorUsed,memoryUsed,runtimeMemoryUsed,storageUsed
                                 ,new LinkButton().color(StyleColor.primary).addInner(new LiteralHtml("&vellip;")).href(href));
-                        
-                        
                     }
                     else
                     {
@@ -275,16 +279,27 @@ public class AdministratorController
         return response;
     }
     
-    static class ChartContainer extends Item
+    static class ServersChartContainer extends Item
     {
-        public ChartContainer(String title,ArrayList<String> labels,ArrayList<Double> data) throws Throwable
+        public ServersChartContainer(String title,String namespace,ServerKey serverKey,ArrayList<String> labels,ArrayList<Double> data,boolean percentage,String axisTitle) throws Throwable
         {
-            Scale percentageScale=new Scale();
-            percentageScale.min(0).max(110);
-            Options percentageOptions=new Options();
-            percentageOptions.animation(false);
-//            percentageOptions.scale("y", percentageScale);
-            percentageOptions.onClick();
+            Scale scale=new Scale();
+            if (percentage)
+            {
+                scale.min(0).max(110);
+            }
+
+            if (axisTitle!=null)
+            {
+                Title axistitle=new Title();
+                axistitle.display(true).text(axisTitle);
+                scale.title(axistitle);
+            }
+            Options chartOptions=new Options();
+            chartOptions.animation(false);
+            chartOptions.onClick(Options.js_openLink("url", target._parent));
+            chartOptions.onHover(Options.js_hoverPointer());
+            chartOptions.scale("y", scale);
 
             p(2).mb(5);
             w(100).style("height:40em;");
@@ -295,20 +310,17 @@ public class AdministratorController
             for (int i=0;i<data.size();i++)
             {
                 points[i]=new DataPoint(labels.get(i),data.get(i));
-                points[i].setKeyValue("url",new PathAndQuery("/server/history").addQuery("hostName", labels.get(i)).toString());
+                points[i].setKeyValue("url",new PathAndQuery(PATH+"/server/history").addQuery("namespace", namespace).addQuery("macAddress", serverKey.macAddress()).addQuery("hostName", serverKey.hostName()).toString());
             }
 
-            var chart=new Chart(ChartType.BAR,percentageOptions);
+            var chart=new Chart(ChartType.BAR,chartOptions);
             chart.style("width:100%;height:100%;");
             Dataset dataset=new Dataset();
             dataset.label("");
             dataset.data(points);
-//            dataset.data(data.toArray(new Double[data.size()]));
-//            chart.labels(labels.toArray(new String[labels.size()]));
             chart.dataset(dataset);
             this.addInner(chart);
             addInner(new Script(chart.js_new()));
-            
         }
     }
     
@@ -323,8 +335,8 @@ public class AdministratorController
         
         var js=Remote.js_postStatic(PATH+"/servers/graphs");
         page.content.addInner(new Script(js));
-//        String script=HtmlUtils.js_setInterval(10000, js);
-//        page.content.addInner(new Script(script));
+        String script=HtmlUtils.js_setInterval(10000, js);
+        page.content.addInner(new Script(script));
 
         return page;
     }
@@ -346,10 +358,6 @@ public class AdministratorController
 
         Options options=new Options();
         options.animation(false);
-
-        
-        ArrayList<String> scripts=new ArrayList<>();
-        
         synchronized(map)
         {
             for (var namespaceMap:map.entrySet())
@@ -360,52 +368,173 @@ public class AdministratorController
                 heading.addInner("Namespace: "+namespace);
                 var histories=namespaceMap.getValue();
 
-                
-                ArrayList<String> labels=new ArrayList<>();
-                ArrayList<Double> processorData=new ArrayList<>();
-                ArrayList<Double> physicalMemData=new ArrayList<>();
-                ArrayList<Double> runtimeMemData=new ArrayList<>();
-                ArrayList<Double> storageData=new ArrayList<>();
-                
-                
-                for (var keyHistory:histories.entrySet())
-                {                
-                    var key=keyHistory.getKey();
-                    var history=keyHistory.getValue();
-                    var status=history.getMostRecent();
-                    if (status!=null)
+                synchronized(histories)
+                {
+                    for (var keyHistory:histories.entrySet())
                     {
-                        LocalDateTime created=LocalDateTime.ofEpochSecond(status.created/1000, 0, ZoneOffset.UTC);
-                        labels.add(status.hostName);
-                        
-                        processorData.add(toPercentage(adjustLoad(status,0.3)));
-                        physicalMemData.add(toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
-                        runtimeMemData.add(toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
-                        storageData.add(toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
-//                        String href=new PathAndQuery("/server/history").addQuery("namespace", namespace).addQuery("hostName", key.hostName()).addQuery("macAddress", key.macAddress()).toString();
-                     
-                    }
-                    else
-                    {
+                        var key=keyHistory.getKey();
+                        ArrayList<String> labels=new ArrayList<>();
+                        ArrayList<Double> processorData=new ArrayList<>();
+                        ArrayList<Double> physicalMemData=new ArrayList<>();
+                        ArrayList<Double> runtimeMemData=new ArrayList<>();
+                        ArrayList<Double> storageData=new ArrayList<>();
+                        var history=keyHistory.getValue();
+                        synchronized(history)
+                        {
+                            var status=history.getMostRecent();
+                            if (status!=null)
+                            {
+                                LocalDateTime created=LocalDateTime.ofEpochSecond(status.created/1000, 0, ZoneOffset.UTC);
+                                labels.add(status.hostName);
+                                
+                                processorData.add(toPercentage(adjustLoad(status,0.3)));
+                                physicalMemData.add(toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity));
+                                runtimeMemData.add(toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity));
+                                storageData.add(toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity));
+                            }
+                            else
+                            {
+                            }
+                        }
+                        container.returnAddInner(new ServersChartContainer("Processor Usage",namespace,key,labels,processorData,true,"Processor Usage %"));
+                        container.returnAddInner(new ServersChartContainer("Physical Memory",namespace,key,labels,physicalMemData,true,"Physical Memory Usage %"));
+                        container.returnAddInner(new ServersChartContainer("Runtime Memory",namespace,key,labels,runtimeMemData,true,"Runtime Memory Usage %"));
+                        container.returnAddInner(new ServersChartContainer("Storage",namespace,key,labels,storageData,true,"Storage Usage %"));
                     }
                 }
-                container.returnAddInner(new ChartContainer("Processor Usage",labels,processorData));
-
-                container.returnAddInner(new ChartContainer("Physical Memory",labels,physicalMemData));
-                
-                container.returnAddInner(new ChartContainer("Runtime Memory",labels,runtimeMemData));
-                
-                container.returnAddInner(new ChartContainer("Storage",labels,storageData));
-
-                
             }
         }        
         response.innerHtml("content", content);
-        for (var script:scripts)
+        return response;
+    }
+    
+    static class ServerHistoryChartContainer extends Item
+    {
+        public ServerHistoryChartContainer(String title,String[] labels,double[] data,boolean percentage,String axisTitle) throws Throwable
         {
-//            System.out.println(script);
-//            response.script(script);
+            Options chartOptions=new Options();
+            chartOptions.animation(false);
+
+            Scale scale=new Scale();
+            if (percentage)
+            {
+                scale.min(0).max(110);
+
+                Title axistitle=new Title();
+                axistitle.display(true).text("%");
+                scale.title(axistitle);
+            
+            }
+            chartOptions.scale("y", scale);
+
+            DisplayFormats displayFormats=new DisplayFormats();
+            displayFormats.hour("HH:mm");
+            displayFormats.minute("HH:mm");
+            
+            Time time=new Time();
+            time.unit("minute");
+            time.displayFormats(displayFormats);
+            
+            Scale xScale=new Scale();
+            xScale.type(ScaleType.time);
+            xScale.time(time);
+            chartOptions.scale("x", xScale);
+            
+            p(2).mb(5);
+            w(100).style("height:40em;");
+            Item titleItem=this.returnAddInner(new Item()).w(100).text(TextAlign.center);
+            titleItem.addInner(title).fs(5);
+            
+            DataPoint points[]=new DataPoint[data.length];
+            for (int i=0;i<data.length;i++)
+            {
+                points[i]=new DataPoint(labels[i],data[i]);
+                //points[i]=new DataPoint(i,data[i]);
+            }
+//            System.out.println("points.length="+points.length);
+            var chart=new Chart(ChartType.BAR,chartOptions);
+            chart.style("width:100%;height:100%;");
+            Dataset dataset=new Dataset();
+            dataset.label("title");
+            dataset.data(points);
+            chart.dataset(dataset);
+            this.addInner(chart);
+            addInner(new Script(chart.js_new()));
+            
         }
+    }
+    
+    
+    @GET
+    @Path(PATH+"/server/history")
+    public Element serverHistory(Trace parent,@StateParam DeviceSession deviceSesion,@QueryParam("namespace") String namespace,@QueryParam("macAddress") String macAddress,@QueryParam("hostName") String hostName) throws Throwable
+    {
+        var page=new Page("Server History");
+        page.content().returnAddInner(new Item()).w(100).id("content");
+        
+        var js=Remote.js_postStatic(new PathAndQuery(PATH+"/server/history").addQuery("namespace", namespace).addQuery("macAddress", macAddress).addQuery("hostName", hostName));
+        page.content.addInner(new Script(js));
+        String script=HtmlUtils.js_setInterval(10000, js);
+        page.content.addInner(new Script(script));
+
+//        page.content().returnAddInner(new ServerHistoryChartContainer("Processor Usage",new double[] {1,10,50},true,"Processor Usage %"));
+        return page;
+    }
+
+    @POST
+    @Path(PATH+"/server/history")
+    public RemoteResponse showServerHistory(Trace parent,@StateParam DeviceSession deviceSesion,@QueryParam("namespace") String namespace,@QueryParam("macAddress") String macAddress,@QueryParam("hostName") String hostName) throws Throwable
+    {
+        RemoteResponse response=new RemoteResponse();
+
+        Item content=new Item().w(100);
+        var map=this.serverMonitor.getServerStatusHistoryMaps();
+
+        Scale percentageScale=new Scale();
+        percentageScale.min(0).max(110);
+        Options percentageOptions=new Options();
+        percentageOptions.animation(false);
+        percentageOptions.scale("y", percentageScale);
+
+        Options options=new Options();
+        options.animation(false);
+
+        
+        ArrayList<String> scripts=new ArrayList<>();
+        
+        synchronized(map)
+        {
+            var serverHistoryMap=map.get(namespace);
+            synchronized(serverHistoryMap)
+            {
+                var serverStatusHistory=serverHistoryMap.get(new ServerKey(hostName,macAddress));
+                var list=serverStatusHistory.getEvents();
+                ServerStatus[] array=list.toArray(new ServerStatus[list.size()]);
+
+                double[] processorData=new double[array.length];
+                double[] physicalMemData=new double[array.length];
+                double[] runtimeMemData=new double[array.length];
+                double[] storageData=new double[array.length];
+                String[] labels=new String[array.length];
+                for (int i=0;i<array.length;i++)
+                {
+                    var status=array[i];
+                    labels[i]=LocalDateTime.ofEpochSecond(status.created/1000, 0, ZoneOffset.UTC).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+                    processorData[i]=toPercentage(adjustLoad(status,0.3));
+                    physicalMemData[i]=toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity);
+                    runtimeMemData[i]=toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity);
+                    storageData[i]=toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity);
+                }
+//                public ServerHistoryChartContainer(String title,ArrayList<Double> data,boolean percentage,String axisTitle) throws Throwable
+                content.returnAddInner(new ServerHistoryChartContainer("Processor Usage",labels,processorData,true,"Processor Usage %"));
+                content.returnAddInner(new ServerHistoryChartContainer("Physical Memory",labels,physicalMemData,true,"Physical Memory Usage %"));
+                content.returnAddInner(new ServerHistoryChartContainer("Runtime Memory",labels,runtimeMemData,true,"Runtime Memory Usage %"));
+                content.returnAddInner(new ServerHistoryChartContainer("Storage",labels,storageData,true,"Storage Usage %"));
+                
+
+            }
+        }        
+        response.innerHtml("content", content);
         return response;
     }
     

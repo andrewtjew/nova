@@ -117,7 +117,7 @@ public class Service extends DeviceSessionService
         {
             int port=configuration.getIntegerValue("HttpServer.public.port");
             
-            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"testServerGroup","test",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
+            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"graphTest","gt",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
             {
                 @Override
                 public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable
