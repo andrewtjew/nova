@@ -103,6 +103,13 @@ public class SecurityUtils
         AesCipher.init(Cipher.ENCRYPT_MODE, secretKey);
         return AesCipher.doFinal(data);
     }
+    public static final byte[] encrypt(String password, byte[] salt, byte[] data) throws Exception
+    {
+        SecretKey secretKey = buildAESKey(password, salt);
+        Cipher AesCipher = Cipher.getInstance("AES");
+        AesCipher.init(Cipher.ENCRYPT_MODE, secretKey);
+        return AesCipher.doFinal(data);
+    }
 
     public static final byte[] encrypt(SecretKey secretKey, byte[] data) throws Exception
     {
@@ -112,6 +119,13 @@ public class SecurityUtils
     }
 
     public static byte[] decrypt(String password, String salt, byte[] bytes) throws Exception
+    {
+        SecretKey secretKey = buildAESKey(password, salt);
+        Cipher AesCipher = Cipher.getInstance("AES");
+        AesCipher.init(Cipher.DECRYPT_MODE, secretKey);
+        return AesCipher.doFinal(bytes);
+    }
+    public static byte[] decrypt(String password, byte[] salt, byte[] bytes) throws Exception
     {
         SecretKey secretKey = buildAESKey(password, salt);
         Cipher AesCipher = Cipher.getInstance("AES");
@@ -257,6 +271,13 @@ public class SecurityUtils
     {
         SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
         KeySpec spec = new PBEKeySpec(password.toCharArray(), salt.getBytes(), ITERATIONS, KEY_LENGTH);
+        SecretKey secretKey = factory.generateSecret(spec);
+        return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), "AES");
+    }
+    static public SecretKey buildAESKey(String password, byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException
+    {
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+        KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_LENGTH);
         SecretKey secretKey = factory.generateSecret(spec);
         return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), "AES");
     }

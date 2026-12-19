@@ -24,10 +24,10 @@ public class RemoteObjectElement<ELEMENT extends RemoteElement<ELEMENT>> extends
         return this.binding;
     }
     
-    public String getQueryBinding()
-    {
-        return this.binding.getQueryBinding(this);
-    }
+//    public String getQueryBinding()
+//    {
+//        return this.binding.getQueryBinding(this);
+//    }
   
     public String js_postStatic(PathAndQuery pathAndQuery) throws Throwable
     {

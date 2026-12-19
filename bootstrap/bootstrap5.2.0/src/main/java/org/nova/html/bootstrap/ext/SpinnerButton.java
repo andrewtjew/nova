@@ -21,11 +21,11 @@ public class SpinnerButton extends SpinnerButtonComponent<SpinnerButton>
         onclick("if (document.getElementById('"+form.id()+"').reportValidity()){"+form.js_post()+";}else{"+js_reset()+";}");
     }
 
-    @Deprecated 
-    public SpinnerButton(RemoteForm2 form,String label) throws Throwable
-    {
-        this(label);
-        onclick("if (document.getElementById('"+form.id()+"').reportValidity()){"+form.js_post()+";}else{"+js_reset()+";}");
-    }
+//    @Deprecated 
+//    public SpinnerButton(RemoteForm2 form,String label) throws Throwable
+//    {
+//        this(label);
+//        onclick("if (document.getElementById('"+form.id()+"').reportValidity()){"+form.js_post()+";}else{"+js_reset()+";}");
+//    }
     
 }
