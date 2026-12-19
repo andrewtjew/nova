@@ -2487,7 +2487,6 @@ public class ServerOperatorPages
         list.add("Available processors", Runtime.getRuntime().availableProcessors());
         return page;
     }
-
     @GET
     @Path("/operator/tracing/trace")
     public Element trace(@QueryParam("category") String category) throws Throwable
