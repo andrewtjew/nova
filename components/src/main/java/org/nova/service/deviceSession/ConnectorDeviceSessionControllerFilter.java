@@ -2,6 +2,8 @@ package org.nova.service.deviceSession;
 
 import java.time.ZoneId;
 
+import org.nova.debug.Debug;
+import org.nova.debug.Debugging;
 import org.nova.geo.LatitudeLongitude;
 import org.nova.html.remote.RemoteObjectBinding;
 import org.nova.http.server.Context;
@@ -14,6 +16,8 @@ import org.nova.tracing.Trace;
 
 abstract public class ConnectorDeviceSessionControllerFilter extends PageStateDeviceSessionControllerFilter
 {
+    final static String LOG_CATEGORY_DEBUG=DeviceSessionControllerFilter.class.getSimpleName();
+    
     final private String deviceType;
     final private Connector connector;
     final private long deviceSessionMaxAgeSeconds;
@@ -34,12 +38,20 @@ abstract public class ConnectorDeviceSessionControllerFilter extends PageStateDe
             var row=Select.source("devicesession JOIN device ON devicesession.deviceId=device.id").columns("*").where("identifier=?", token).orderBy("devicesession.created DESC").limit(1).executeOne(parent, accessor);
             if (row==null)
             {
+                if (Debug.ENABLE && DeviceSessionControllerFilter.DEBUG && DeviceSessionControllerFilter.DEBUG_SESSION)
+                {
+                    Debugging.log(LOG_CATEGORY_DEBUG, "No device session found for token: "+token);
+                }
                 return null;
             }
             long created=row.getTIMESTAMP("created").getTime();
             long age=System.currentTimeMillis()-created;
             if (age>this.deviceSessionMaxAgeSeconds*1000)
             {
+                if (Debug.ENABLE && DeviceSessionControllerFilter.DEBUG && DeviceSessionControllerFilter.DEBUG_SESSION)
+                {
+                    Debugging.log(LOG_CATEGORY_DEBUG, "Device session expired for token: "+token+" age: "+age+" maxAge: "+this.deviceSessionMaxAgeSeconds*1000);
+                }
                 return null;
             }
             

@@ -24,12 +24,12 @@ import org.nova.tracing.Trace;
 import org.nova.utils.Utils;
 
 import oshi.SystemInfo;
-public abstract class MessageRouterService
+public abstract class MessageRouterClient
 {
     static final String IDENTIFIER_HEADER="X-Identifier";
 
     static final boolean DEBUG=true;
-    static final String DEBUG_CATEGORY=MessageRouterService.class.getSimpleName();
+    static final String DEBUG_CATEGORY=MessageRouterClient.class.getSimpleName();
     final private HttpClient client;
     final private String endPoint;
     final private String receiveEndPoint;
@@ -38,7 +38,7 @@ public abstract class MessageRouterService
     final String defaultNamespace;    
     private ServerStatus status;
     
-    public MessageRouterService(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,long keepAliveInterval,String workStore,String endPoint,String receiveEndPoint,HttpClientConfiguration configuration) throws Throwable
+    public MessageRouterClient(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,long keepAliveInterval,String workStore,String endPoint,String receiveEndPoint,HttpClientConfiguration configuration) throws Throwable
     {
         this.systemInfo=new SystemInfo();
         this.workStore=workStore;
@@ -71,7 +71,7 @@ public abstract class MessageRouterService
         });
     }
 
-    public MessageRouterService(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,String workStore,String endPoint,String receiveEndPoint) throws Throwable
+    public MessageRouterClient(TimerScheduler scheduler,String serverNamespace,String defaultNamespace,String workStore,String endPoint,String receiveEndPoint) throws Throwable
     {
         this(scheduler,serverNamespace,defaultNamespace,30000,workStore,endPoint,receiveEndPoint,new HttpClientConfiguration());
     }
@@ -86,8 +86,6 @@ public abstract class MessageRouterService
         try
         {
             this.status.runtimeMemoryAvailable=Runtime.getRuntime().freeMemory();
-            System.out.println("runtimeMemoryAvailable="+this.status.runtimeMemoryAvailable);
-            System.out.println("runtimeMemoryCapacity="+this.status.runtimeMemoryCapacity);
             this.status.physicalMemoryAvailable=this.systemInfo.getHardware().getMemory().getAvailable();
             this.status.storageAvailable=Files.getFileStore(Paths.get(workStore)).getUsableSpace();
             this.status.load=this.systemInfo.getHardware().getProcessor().getSystemCpuLoad(1000);

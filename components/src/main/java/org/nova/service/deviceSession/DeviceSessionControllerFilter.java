@@ -65,14 +65,15 @@ import org.nova.http.server.JSONContentWriter;
 public abstract class DeviceSessionControllerFilter extends Filter
 {
     final static String LOG_CATEGORY_DEBUG=DeviceSessionControllerFilter.class.getSimpleName();
-    final static boolean DEBUG=true;
-    final static boolean DEBUG_REQUEST=true;
-    final static boolean DEBUG_SECURITY=false;
-    final static boolean DEBUG_SECURITY_ACCESS_DENIED=true;
-    final static boolean DEBUG_STATE_HANDLING=true;
-    final static boolean DEBUG_SHOW_EXCEPTION_ON_PAGE=true;
-    final static boolean DEBUG_SHOW_EXCEPTION_ON_CONSOLE=true;
-    final static boolean DEBUG_DISPATCH=true;
+    public final static boolean DEBUG=true;
+    public final static boolean DEBUG_REQUEST=true;
+    public final static boolean DEBUG_SESSION=true;
+    public final static boolean DEBUG_SECURITY=false;
+    public final static boolean DEBUG_SECURITY_ACCESS_DENIED=true;
+    public final static boolean DEBUG_STATE_HANDLING=true;
+    public final static boolean DEBUG_SHOW_EXCEPTION_ON_PAGE=true;
+    public final static boolean DEBUG_SHOW_EXCEPTION_ON_CONSOLE=true;
+    public final static boolean DEBUG_DISPATCH=true;
 
     static final public String NO_DEVICE_SESSION_PATH="/e1";
     static final public String INVAID_QUERY_PATH="/e2";
@@ -151,6 +152,11 @@ public abstract class DeviceSessionControllerFilter extends Filter
                     if (this.cookieName.equals(cookie.getName()))
                     {
                         String value = cookie.getValue();
+                        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+                        {
+                            Debugging.log(LOG_CATEGORY_DEBUG, "getCookieToken: "+value);
+                        }
+                        
                         return value;
                     }
                 }
@@ -159,10 +165,18 @@ public abstract class DeviceSessionControllerFilter extends Filter
         catch (Throwable t)
         {
         }
+        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+        {
+            Debugging.log(LOG_CATEGORY_DEBUG, "No token cookie found");
+        }
         return null;
     }
     void setCookieToken(HttpServletResponse response,String token) throws Throwable
     {
+        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+        {
+            Debugging.log(LOG_CATEGORY_DEBUG, "setCookieToken: "+token+", age="+this.cookieAge);
+        }
         Cookie cookie=new Cookie(this.cookieName, token);
         cookie.setPath("/");
         if (this.cookieAge!=null)
@@ -172,16 +186,6 @@ public abstract class DeviceSessionControllerFilter extends Filter
         response.addCookie(cookie);    
      }    
     
-    public DeviceSession getDeviceSession(HttpServletRequest request)
-    {
-        String token=getCookieToken(request);
-        if (token==null)
-        {
-            return null;
-        }
-        return this.deviceSessionManager.get(token);
-    }
-    
     
     @Override
     public Response<?> executeNext(Trace parent, Context context) throws Throwable 
@@ -190,25 +194,21 @@ public abstract class DeviceSessionControllerFilter extends Filter
         {
             Debugging.log(LOG_CATEGORY_DEBUG, "Request: method="+context.getRequestMethod().getHttpMethod()+", pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context));
         }
-        DeviceSession deviceSession=getDeviceSession(context.getHttpServletRequest());
         String token=getCookieToken(context.getHttpServletRequest());
-        if (token!=null)
-        {
-            deviceSession=this.deviceSessionManager.get(token);
-        }
+        DeviceSession deviceSession=this.deviceSessionManager.get(token);
         if (deviceSession==null)
         {
             if (token!=null)
             {
-                if (Debug.ENABLE && DEBUG && DEBUG_SECURITY)
+                if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
                 {
-                    Debugging.log(LOG_CATEGORY_DEBUG, "getDeviceSession");
+                    Debugging.log(LOG_CATEGORY_DEBUG, "getDeviceSession is null: token="+token);
                 }
                 deviceSession=getDeviceSession(parent,context,token);
             }
             if (deviceSession==null)
             {
-                if (Debug.ENABLE && DEBUG && DEBUG_SECURITY)
+                if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
                 {
                     Debugging.log(LOG_CATEGORY_DEBUG, "initializeDeviceSession");
                 }
@@ -224,7 +224,10 @@ public abstract class DeviceSessionControllerFilter extends Filter
                 deviceSession=result.deviceSession;
             }
             this.deviceSessionManager.add(parent, deviceSession);
-            setCookieToken(context.getHttpServletResponse(), deviceSession.getSessionToken());
+            if (TypeUtils.equals(token,deviceSession.getSessionToken())==false)
+            {
+                setCookieToken(context.getHttpServletResponse(), deviceSession.getSessionToken());
+            }
         }
         
         
@@ -302,13 +305,9 @@ public abstract class DeviceSessionControllerFilter extends Filter
                         sessionRequestHandling=state instanceof SessionRequestHandling?(SessionRequestHandling)state:null;
                         if (Debug.ENABLE && DEBUG && DEBUG_STATE_HANDLING)
                         {
-                            if (sessionRequestHandling!=null)
+                            if (sessionRequestHandling==null)
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
-                            }
-                            else
-                            {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "No State: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod()));
+                                Debugging.log(LOG_CATEGORY_DEBUG, "No SessionRequestHandling: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
                             }
                         }
                     }

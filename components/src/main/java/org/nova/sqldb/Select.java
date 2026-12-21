@@ -21,11 +21,17 @@
  ******************************************************************************/
 package org.nova.sqldb;
 
+import org.nova.debug.Debug;
+import org.nova.debug.Debugging;
+import org.nova.json.ObjectMapper;
 import org.nova.tracing.Trace;
 import org.nova.utils.Utils;
 
 public class Select 
 {
+    static final boolean DEBUG=true;
+    static final String DEBUG_CATEGORY=Select.class.getSimpleName();
+    
     final private String source; //Table with optional JOINs
     private String categoryOverride;
     private String orderBy;
@@ -220,14 +226,23 @@ public class Select
             }
         }
         String sql=sb.toString();
+        
         try
         {
             if (this.whereParameters!=null)
             {
+                if (Debug.ENABLE && DEBUG)
+                {
+                    Debugging.log(DEBUG_CATEGORY,"sql="+sql+", where="+ObjectMapper.writeObjectToString(this.whereParameters));
+                }
                 return accessor.executeQuery(parent, this.categoryOverride, this.whereParameters, sql);
             }
             else
             {
+                if (Debug.ENABLE && DEBUG)
+                {
+                    Debugging.log(DEBUG_CATEGORY,"sql="+sql);
+                }
                 return accessor.executeQuery(parent, this.categoryOverride,sql);
             }
         }
