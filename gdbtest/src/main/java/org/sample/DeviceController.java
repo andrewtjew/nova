@@ -31,7 +31,6 @@ import org.nova.tracing.Trace;
 @ContentWriters({HtmlElementWriter.class,RemoteResponseWriter.class,JSONContentWriter.class})
 @ContentReaders({JSONContentReader.class})
 @ContentEncoders({DeflaterContentEncoder.class,GzipContentEncoder.class})
-@Filters({DeviceSession2Filter.class})
 @Path(DeviceController.PATH)
 public class DeviceController 
 {

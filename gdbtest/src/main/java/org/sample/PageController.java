@@ -19,7 +19,7 @@ import org.nova.services.DeviceSession2Filter;
 @ContentWriters({HtmlElementWriter.class,RemoteResponseWriter.class,JSONContentWriter.class})
 @ContentReaders({JSONContentReader.class})
 @ContentEncoders({DeflaterContentEncoder.class,GzipContentEncoder.class,BrotliContentEncoder.class})
-@Filters({DeviceSession2Filter.class})
+@Filters({DeviceSessionFilter.class})
 public class PageController
 {
     final protected Service service;
