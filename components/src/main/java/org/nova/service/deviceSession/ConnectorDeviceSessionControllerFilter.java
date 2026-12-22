@@ -70,6 +70,10 @@ abstract public class ConnectorDeviceSessionControllerFilter extends PageStateDe
             var zoneId=ZoneId.of(row.getVARCHAR("zoneId"));
 
             DeviceSession deviceSession=new DeviceSession(this.querySecurityKey,deviceSessionId, token,language,position,countryCode,zoneId);
+            if (Debug.ENABLE && DeviceSessionControllerFilter.DEBUG && DeviceSessionControllerFilter.DEBUG_SESSION)
+            {
+                Debugging.log(LOG_CATEGORY_DEBUG, "Devicesession token: "+token);
+            }
             return deviceSession;
         }
     }

@@ -307,7 +307,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                         {
                             if (sessionRequestHandling==null)
                             {
-                                Debugging.log(LOG_CATEGORY_DEBUG, "No SessionRequestHandling: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod())+", state type="+sessionRequestHandling.getClass().getSimpleName());
+                                Debugging.log(LOG_CATEGORY_DEBUG, "No SessionRequestHandling: pathAndQuery="+HtmlUtils.getRequestPathAndQuery(context)+", method="+Debugging.toString(requestMethod.getMethod()));
                             }
                         }
                     }
