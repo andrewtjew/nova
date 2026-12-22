@@ -146,4 +146,10 @@ public class MySqlConnector extends Connector
 		return this.name;
 	}
 
+    @Override
+    public String escapeKey(String key)
+    {
+        return "`"+key+"`";
+    }
+
 }

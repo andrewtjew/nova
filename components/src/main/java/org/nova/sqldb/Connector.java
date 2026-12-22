@@ -315,4 +315,5 @@ public abstract class Connector
         return this.logger;
     }
 
+    abstract public String escapeKey(String key);
 }

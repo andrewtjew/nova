@@ -259,7 +259,7 @@ public class ServerMonitor
                     .value("computerModel",status.computerModel)
                     .value("processor",status.processor)
                     .value("processorMaximumFrequency",status.processorMaximumFrequency)
-                    .value("[load]",status.load)
+                    .value(accessor.escapeKey("load"),status.load)
                     .value("logicalProcessors",status.logicalProcessors)
                     .value("physicalProcessors",status.physicalProcessors)
                     .value("physicalMemoryCapacity",status.physicalMemoryCapacity)

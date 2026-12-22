@@ -135,6 +135,12 @@ public class SqlServerConnector extends Connector
 		return this.name;
 	}
 
+    @Override
+    public String escapeKey(String key)
+    {
+        return "["+key+"]";
+    }
+
 	/*
     @SuppressWarnings("unchecked")
     public <RETURN_TYPE> CallResult<RETURN_TYPE> executeSqlServerCall(Trace parent, String traceCategoryOverride, Class<RETURN_TYPE> returnType,Param[] parameters,String name) throws Throwable
@@ -253,5 +259,5 @@ public class SqlServerConnector extends Connector
         }
     }
 	*/
-	
+
 }

@@ -30,7 +30,7 @@ import org.nova.tracing.Trace;
 
 public class Insert 
 {
-    static final boolean DEBUG=true;
+    static final boolean DEBUG=false;
     static final String DEBUG_CATEGORY=Select.class.getSimpleName();
     
 	final private StringBuilder columns;
@@ -75,6 +75,10 @@ public class Insert
             sql.append(",?");
         }
         sql.append(')');
+        if (Debug.ENABLE && DEBUG)
+        {
+            Debugging.log(DEBUG_CATEGORY,"sql="+sql+", parameters="+ObjectMapper.writeObjectToString(parameters));
+        }
         accessor.executeUpdate(parent, this.categoryOverride, parameters, sql.toString());
 	}
 

@@ -29,7 +29,7 @@ import org.nova.utils.Utils;
 
 public class Select 
 {
-    static final boolean DEBUG=true;
+    static final boolean DEBUG=false;
     static final String DEBUG_CATEGORY=Select.class.getSimpleName();
     
     final private String source; //Table with optional JOINs

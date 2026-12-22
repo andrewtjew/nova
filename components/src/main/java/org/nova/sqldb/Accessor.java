@@ -808,4 +808,8 @@ public class Accessor extends Resource
         return this.connection;
     }
 
+	public String escapeKey(String key)
+    {
+        return this.connector.escapeKey(key);
+    }
 }
