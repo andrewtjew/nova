@@ -120,40 +120,40 @@ public class Service extends DeviceSessionService
 //        var result=MicroDomainPayload.benchmarkWrite(parent, 5000000);
 //        System.out.println("MicroDomainPayload.benchmarkWrite result="+result.getActiveS());
         
-//        if (isTest())
-//        {
-//            int port=configuration.getIntegerValue("HttpServer.public.port");
-//            
-//            var testMessageRouterService=new MessageRouterClient(this.getTimerScheduler(),"graphTest","gt",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
-//            {
-//                @Override
-//                public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable
-//                {
-//                    var request=context.getHttpServletRequest();
-//                    var contentType=request.getContentType();
-//                    System.out.println("----- Receive: identifier="+identifier+" contentType="+contentType);
-//                    if (contentType!=null)
-//                    {
-//                        contentType=contentType.toLowerCase();
-//                        if (contentType.startsWith("text/")||contentType.startsWith("application/json")||contentType.startsWith("application/xml"))
-//                        {
-//                            request.getInputStream().transferTo(System.out);
-//                        }
-//                    }
-//                }
-//            };
-//            
-//            
-//            testMessageRouterService.registerReceiveHandler(getPublicServer(), RECEIVE_PATH);
-//            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
-//            {
-//                @Override
-//                public void run(Trace parent, TimerTask event) throws Throwable
-//                {
-//                    testMessageRouterService.open(parent, "test");
-//                }
-//            });
-//        }
+        if (isTest())
+        {
+            int port=configuration.getIntegerValue("HttpServer.public.port");
+            
+            var testMessageRouterService=new MessageRouterClient(this.getTimerScheduler(),"graphTest","gt",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
+            {
+                @Override
+                public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable
+                {
+                    var request=context.getHttpServletRequest();
+                    var contentType=request.getContentType();
+                    System.out.println("----- Receive: identifier="+identifier+" contentType="+contentType);
+                    if (contentType!=null)
+                    {
+                        contentType=contentType.toLowerCase();
+                        if (contentType.startsWith("text/")||contentType.startsWith("application/json")||contentType.startsWith("application/xml"))
+                        {
+                            request.getInputStream().transferTo(System.out);
+                        }
+                    }
+                }
+            };
+            
+            
+            testMessageRouterService.registerReceiveHandler(getPublicServer(), RECEIVE_PATH);
+            this.getTimerScheduler().schedule("testOpen", TimeBase.FIXED, 1000,10000, new TimerRunnable()
+            {
+                @Override
+                public void run(Trace parent, TimerTask event) throws Throwable
+                {
+                    testMessageRouterService.open(parent, "test");
+                }
+            });
+        }
     }
     public ServerMonitor getServerMonitor()
     {
