@@ -20,6 +20,7 @@ CREATE TABLE `namespace` (
 CREATE TABLE `server` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `namespaceId` bigint NOT NULL,
+  
   `hostName` varchar(160) NOT NULL,
   `macAddress` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
