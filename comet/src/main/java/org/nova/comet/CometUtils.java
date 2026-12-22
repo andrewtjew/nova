@@ -95,7 +95,7 @@ public class CometUtils
     static public boolean createDirectory(String path) throws IOException
     {
         java.io.File file=new java.io.File(toNativePath(path));
-        return file.mkdir();
+        return file.mkdirs();
     }
 
     static private void deleteDirectory(java.io.File sourcePathFile) throws Exception

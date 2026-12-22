@@ -23,10 +23,16 @@ package org.nova.sqldb;
 
 import java.util.ArrayList;
 
+import org.nova.debug.Debug;
+import org.nova.debug.Debugging;
+import org.nova.json.ObjectMapper;
 import org.nova.tracing.Trace;
 
 public class Insert 
 {
+    static final boolean DEBUG=true;
+    static final String DEBUG_CATEGORY=Select.class.getSimpleName();
+    
 	final private StringBuilder columns;
 	final ArrayList<Object> parameters;
 	final private String table;
@@ -88,6 +94,11 @@ public class Insert
         {
             sql.append("INSERT INTO "+this.table+" VALUES()");
         }
+        if (Debug.ENABLE && DEBUG)
+        {
+            Debugging.log(DEBUG_CATEGORY,"sql="+sql+", parameters="+ObjectMapper.writeObjectToString(parameters));
+        }
+        
         return accessor.executeUpdateAndReturnGeneratedKeys(parent, this.categoryOverride, parameters, sql.toString()).getAsLong(0);
     }
     public int executeAndReturnIntKey(Trace parent,Accessor accessor) throws Throwable
@@ -98,6 +109,10 @@ public class Insert
             sql.append(",?");
         }
         sql.append(')');
+        if (Debug.ENABLE && DEBUG)
+        {
+            Debugging.log(DEBUG_CATEGORY,"sql="+sql+", parameters="+ObjectMapper.writeObjectToString(parameters));
+        }
         return (int)accessor.executeUpdateAndReturnGeneratedKeys(parent, this.categoryOverride, parameters, sql.toString()).getAsLong(0);
     }
 	public void execute(Trace parent,Connector connector) throws Throwable

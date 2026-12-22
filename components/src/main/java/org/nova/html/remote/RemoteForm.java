@@ -41,14 +41,19 @@ public class RemoteForm extends FormElement<RemoteForm>
         this.usePost=true;
         if (enctype()==enctype.data)
         {
-            return HtmlUtils.js_call("nova.remote.postFormData",id(),action);
+            return HtmlUtils.js_call("nova.remote.postFormData",id(),translateAction(action));
         }
         else
         {
-            return HtmlUtils.js_call("nova.remote.postFormUrlEncoded",id(),action);
+            return HtmlUtils.js_call("nova.remote.postFormUrlEncoded",id(),translateAction(action));
         }
     }
-
+    
+    protected String translateAction(String action) throws Throwable
+    {
+        return action;
+    }
+    
     @Override
     public void compose(Composer composer) throws Throwable
     {

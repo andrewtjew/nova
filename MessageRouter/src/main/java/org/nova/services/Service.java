@@ -82,16 +82,23 @@ public class Service extends DeviceSessionService
     {
         Configuration configuration=this.getConfiguration();
         
-        ConnectorController connectorPages=new ConnectorController(this);
-        this.connector=connectorPages.createConnector(parent, "mr");
-        
-        if (this.connector==null)
+        var user=configuration.getValue("Application.mySql.user",null);
+        if (user!=null)
         {
             MySqlConfiguration mySql=new MySqlConfiguration("mr");
             this.connector = new MySqlConnector(parent,getTraceManager(), getLogger(),
                     "dev", "password", true,mySql);
         }
-
+        else
+        {
+            ConnectorController connectorController=new ConnectorController(this);
+            this.connector=connectorController.createConnector(parent, "mr");
+        }
+        if (connector==null)
+        {
+            throw new Exception("No connector configured");
+        }
+        
         this.messageRouter=new MessageRouter(parent,this);
         this.getPublicServer().registerHandlers(messageRouter);
 
@@ -117,7 +124,7 @@ public class Service extends DeviceSessionService
         {
             int port=configuration.getIntegerValue("HttpServer.public.port");
             
-            var testMessageRouterService=new MessageRouterService(this.getTimerScheduler(),"graphTest","gt",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
+            var testMessageRouterService=new MessageRouterClient(this.getTimerScheduler(),"graphTest","gt",this.getBaseDirectory(),"http://localhost:"+port,"http://localhost:"+port+RECEIVE_PATH)
             {
                 @Override
                 public void onReceive(Trace parent, Context context, String namespace, String identifier) throws Throwable

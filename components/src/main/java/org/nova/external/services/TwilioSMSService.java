@@ -66,7 +66,6 @@ public class TwilioSMSService extends SMSService
                   .create();
             
             var sid=twilioMessage.getSid();
-//            System.out.println("Twilio sid:"+sid);
             trace.setDetails(sid);
         }
         return null;

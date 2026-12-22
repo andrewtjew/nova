@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 Application.Database.ConnectorAndMigrationConfiguration.mr=
 { 
 	"user":"test"
@@ -12,3 +13,6 @@ Application.Database.ConnectorAndMigrationConfiguration.mr=
 
 
 System.test=false
+=======
+Application.mySql.user=dev
+>>>>>>> 7b558ddd31a6301a3029a7fd84a8b59c222cd788

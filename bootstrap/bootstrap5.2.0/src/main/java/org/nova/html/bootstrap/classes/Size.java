@@ -28,4 +28,5 @@ public enum Size
     md, 
     lg,
     xl,
+    xxl,
 }

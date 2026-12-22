@@ -1,0 +1,7 @@
+
+build-messageRouter:
+Program arguments:
+NovaBuild artifact=MessageRouter sourceDir=c:\wd\nova noBuilds=false noLIbs=false novadir2=c:\wd\nova packagedir=c:\wd\packages gitPush=false service="Nova MessageRouter"
+
+VM arguments:
+-Xms8000m

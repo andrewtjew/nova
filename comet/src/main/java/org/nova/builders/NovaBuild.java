@@ -124,8 +124,8 @@ public class NovaBuild extends Script
                     CometUtils.exec("\\wd\\nova\\core","mvn clean install");
                     CometUtils.exec("\\wd\\nova\\components","mvn clean install");
 //                    CometUtils.exec("\\wd\\nova\\services","mvn clean install");
-//                    CometUtils.exec("\\wd\\nova\\xp","mvn clean install");
-//                    CometUtils.exec("\\wd\\nova\\bootstrap\\bootstrap5.2.0","mvn clean install");
+                    CometUtils.exec("\\wd\\nova\\xp","mvn clean install");
+                    CometUtils.exec("\\wd\\nova\\bootstrap\\bootstrap5.2.0","mvn clean install");
                 }
                 CometUtils.deleteFile(jarDest);
                 CometUtils.exec(sourcedir+artifact,"mvn clean install");
@@ -211,8 +211,11 @@ public class NovaBuild extends Script
             
             if (restart==false)
             {
+                if (CometUtils.createDirectory(serviceDir))
+                {
+                    System.out.println("created service directory: "+serviceDir);
+                }
                 System.out.println("copying package");
-                CometUtils.createDirectory(serviceDir);
                 CometUtils.copyFile(sourcedir+"\\packages\\"+artifactJar,serviceDir+"\\"+artifactJar);
                 System.out.println("Unzipping...");    
                 CometUtils.exec(serviceDir,"jar -xf "+artifactJar);
