@@ -124,8 +124,8 @@ public class NovaBuild extends Script
                     CometUtils.exec("\\wd\\nova\\core","mvn clean install");
                     CometUtils.exec("\\wd\\nova\\components","mvn clean install");
 //                    CometUtils.exec("\\wd\\nova\\services","mvn clean install");
-//                    CometUtils.exec("\\wd\\nova\\xp","mvn clean install");
-//                    CometUtils.exec("\\wd\\nova\\bootstrap\\bootstrap5.2.0","mvn clean install");
+                    CometUtils.exec("\\wd\\nova\\xp","mvn clean install");
+                    CometUtils.exec("\\wd\\nova\\bootstrap\\bootstrap5.2.0","mvn clean install");
                 }
                 CometUtils.deleteFile(jarDest);
                 CometUtils.exec(sourcedir+artifact,"mvn clean install");

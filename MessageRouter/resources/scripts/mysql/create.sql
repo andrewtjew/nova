@@ -1,6 +1,6 @@
-CREATE DATABASE `mr` 
+CREATE DATABASE IF NOT EXISTS `mr`; 
 
-CREATE TABLE `endpoint` (
+CREATE TABLE `mr`.`endpoint` (
   `identifier` varchar(256) NOT NULL,
   `namespaceId` bigint NOT NULL,
   `lastUpdated` datetime NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE `endpoint` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
-CREATE TABLE `namespace` (
+CREATE TABLE `mr`.`namespace` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `namespace` varchar(45) NOT NULL,
   PRIMARY KEY (`id`),
@@ -17,7 +17,7 @@ CREATE TABLE `namespace` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
-CREATE TABLE `server` (
+CREATE TABLE `mr`.`server` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `namespaceId` bigint NOT NULL,
   
@@ -26,7 +26,7 @@ CREATE TABLE `server` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `status` (
+CREATE TABLE `mr`.`status` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `serverId` bigint NOT NULL,
   `created` datetime NOT NULL,
