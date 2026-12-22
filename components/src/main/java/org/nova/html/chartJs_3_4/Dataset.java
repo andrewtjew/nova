@@ -74,6 +74,11 @@ public class Dataset
         this.data=data;
         return this;
     }
+    public Dataset data(long[] data)
+    {
+        this.data=data;
+        return this;
+    }
     public Dataset backgroundColor(String color)
     {
         this.backgroundColor=color;

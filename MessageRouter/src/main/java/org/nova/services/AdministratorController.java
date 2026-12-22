@@ -49,7 +49,6 @@ import org.nova.http.server.annotations.QueryParam;
 import org.nova.http.server.annotations.StateParam;
 import org.nova.service.deviceSession.DeviceSession;
 import org.nova.services.ServerMonitor.ServerKey;
-import org.nova.services.ServerMonitor.ServerStatusHistory;
 import org.nova.tracing.Trace;
 import org.nova.html.DataTables.DataTableOptions;
 import org.nova.html.bootstrap.*;
@@ -410,7 +409,7 @@ public class AdministratorController
     
     static class ServerHistoryChartContainer extends Item
     {
-        public ServerHistoryChartContainer(String title,String[] labels,double[] data,boolean percentage,String axisTitle) throws Throwable
+        public ServerHistoryChartContainer(String title,String[] labels,boolean percentage,double[] data) throws Throwable
         {
             Options chartOptions=new Options();
             chartOptions.animation(false);
@@ -423,8 +422,12 @@ public class AdministratorController
                 Title axistitle=new Title();
                 axistitle.display(true).text("%");
                 scale.title(axistitle);
-            
             }
+            else
+            {
+                scale.min(0);
+            }
+                
             chartOptions.scale("y", scale);
 
             DisplayFormats displayFormats=new DisplayFormats();
@@ -432,7 +435,7 @@ public class AdministratorController
             displayFormats.minute("HH:mm");
             
             Time time=new Time();
-            time.unit("minute");
+            time.unit("hour");
             time.displayFormats(displayFormats);
             
             Scale xScale=new Scale();
@@ -440,27 +443,87 @@ public class AdministratorController
             xScale.time(time);
             chartOptions.scale("x", xScale);
             
-            p(2).mb(5);
-            w(100).style("height:40em;");
-            Item titleItem=this.returnAddInner(new Item()).w(100).text(TextAlign.center);
-            titleItem.addInner(title).fs(5);
+            p(2).mb(2);
+            w(100).style("height:20em;");
+//            Item titleItem=this.returnAddInner(new Item()).w(100).text(TextAlign.center);
+//            titleItem.addInner(title).fs(5);
             
-            DataPoint points[]=new DataPoint[data.length];
-            for (int i=0;i<data.length;i++)
-            {
-                points[i]=new DataPoint(labels[i],data[i]);
-                //points[i]=new DataPoint(i,data[i]);
-            }
-//            System.out.println("points.length="+points.length);
-            var chart=new Chart(ChartType.BAR,chartOptions);
+            var chart=new Chart(ChartType.LINE,chartOptions);
             chart.style("width:100%;height:100%;");
+            chart.labels(labels);
             Dataset dataset=new Dataset();
-            dataset.label("title");
-            dataset.data(points);
+            dataset.label(title);
+            dataset.data(data);
+            dataset.pointRadius(1.0);
+            dataset.borderWidth(1.0);
+            dataset.borderColor("#222");
+            dataset.backgroundColor("#000");
             chart.dataset(dataset);
+            
             this.addInner(chart);
             addInner(new Script(chart.js_new()));
             
+            this.addInner(new Item()).addInner(title).fs(5).fw(FontWeight.bold).mb(5).text(TextAlign.center);
+        }
+    }
+
+    static class ServerHistoryLatencyChartContainer extends Item
+    {
+        public ServerHistoryLatencyChartContainer(String[] labels,double[] data,long[] maximumData) throws Throwable
+        {
+            Options chartOptions=new Options();
+            chartOptions.animation(false);
+
+            Scale scale=new Scale();
+            scale.min(0);
+            Title axistitle=new Title();
+            axistitle.display(true).text("ms");
+            scale.title(axistitle);
+            chartOptions.scale("y", scale);
+
+            DisplayFormats displayFormats=new DisplayFormats();
+            displayFormats.hour("HH:mm");
+            displayFormats.minute("HH:mm");
+            
+            Time time=new Time();
+            time.unit("hour");
+            time.displayFormats(displayFormats);
+            
+            Scale xScale=new Scale();
+            xScale.type(ScaleType.time);
+            xScale.time(time);
+            chartOptions.scale("x", xScale);
+            
+            p(2).mb(2);
+            w(100).style("height:20em;");
+            var chart=new Chart(ChartType.LINE,chartOptions);
+            chart.style("width:100%;height:100%;");
+            chart.labels(labels);
+
+            Dataset dataset=new Dataset();
+            dataset.label("Average");
+            dataset.data(data);
+            dataset.pointRadius(1.0);
+            dataset.borderWidth(1.0);
+            dataset.borderColor("#222");
+            dataset.backgroundColor("#000");
+            
+            Dataset dataset2=new Dataset();
+            dataset2.label("Maximum");
+            dataset2.data(maximumData);
+            dataset2.pointRadius(1.0);
+            dataset2.borderWidth(1.0);
+            dataset2.borderColor("#f00");
+            dataset2.backgroundColor("#f00");
+            
+            
+            chart.dataset(dataset);
+            chart.dataset(dataset2);
+            
+            this.addInner(chart);
+            addInner(new Script(chart.js_new()));
+
+            this.addInner(new Item()).addInner("Request Latency").fs(5).fw(FontWeight.bold).mb(5).text(TextAlign.center);
         }
     }
     
@@ -474,10 +537,8 @@ public class AdministratorController
         
         var js=Remote.js_postStatic(new PathAndQuery(PATH+"/server/history").addQuery("namespace", namespace).addQuery("macAddress", macAddress).addQuery("hostName", hostName));
         page.content.addInner(new Script(js));
-        String script=HtmlUtils.js_setInterval(10000, js);
+        String script=HtmlUtils.js_setIntervalScript(10000, js);
         page.content.addInner(new Script(script));
-
-//        page.content().returnAddInner(new ServerHistoryChartContainer("Processor Usage",new double[] {1,10,50},true,"Processor Usage %"));
         return page;
     }
 
@@ -515,6 +576,10 @@ public class AdministratorController
                 double[] physicalMemData=new double[array.length];
                 double[] runtimeMemData=new double[array.length];
                 double[] storageData=new double[array.length];
+                double[] averageLatencyData=new double[array.length];
+                long[] maximumLatencyData=new long[array.length];
+                double[] rateData=new double[array.length];
+                
                 String[] labels=new String[array.length];
                 for (int i=0;i<array.length;i++)
                 {
@@ -524,17 +589,21 @@ public class AdministratorController
                     physicalMemData[i]=toPercentage(status.physicalMemoryCapacity-status.physicalMemoryAvailable,status.physicalMemoryCapacity);
                     runtimeMemData[i]=toPercentage(status.runtimeMemoryCapacity-status.runtimeMemoryAvailable,status.runtimeMemoryCapacity);
                     storageData[i]=toPercentage(status.storageCapacity-status.storageAvailable,status.storageCapacity);
+                    averageLatencyData[i]=status.averageLatency;
+                    maximumLatencyData[i]=status.maximumLatency;
+                    rateData[i]=status.rate;
                 }
-//                public ServerHistoryChartContainer(String title,ArrayList<Double> data,boolean percentage,String axisTitle) throws Throwable
-                content.returnAddInner(new ServerHistoryChartContainer("Processor Usage",labels,processorData,true,"Processor Usage %"));
-                content.returnAddInner(new ServerHistoryChartContainer("Physical Memory",labels,physicalMemData,true,"Physical Memory Usage %"));
-                content.returnAddInner(new ServerHistoryChartContainer("Runtime Memory",labels,runtimeMemData,true,"Runtime Memory Usage %"));
-                content.returnAddInner(new ServerHistoryChartContainer("Storage",labels,storageData,true,"Storage Usage %"));
-                
+                content.returnAddInner(new ServerHistoryChartContainer("Request Rate",labels,false,rateData));
+                content.returnAddInner(new ServerHistoryLatencyChartContainer(labels,averageLatencyData,maximumLatencyData));
+                content.returnAddInner(new ServerHistoryChartContainer("Processor Usage",labels,true,processorData));
+                content.returnAddInner(new ServerHistoryChartContainer("Runtime Memory Usage",labels,true,runtimeMemData));
+                content.returnAddInner(new ServerHistoryChartContainer("Physical Memory Usage",labels,true,physicalMemData));
+                content.returnAddInner(new ServerHistoryChartContainer("Storage Usage",labels,true,storageData));
 
             }
         }        
         response.innerHtml("content", content);
+//        System.out.println("serverHistory: response="+content.toString());
         return response;
     }
     

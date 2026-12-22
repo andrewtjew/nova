@@ -133,7 +133,7 @@ public class ServerMonitor
 //        this.servers=new ExpireMap<>(GENERATIONS,null);
 //        this.servers.start(service.getTimerScheduler(),"serverMap",serverExpiration);
         this.serverHistoryMinutes=configuration.getIntegerValue("MessageRouter.serverHistoryMinutes",60*36);
-        this.serverStatusHistoryMaps=new HashMap<String, ServerMonitor.ServerHistoryMap>();
+        this.serverStatusHistoryMaps=new HashMap<String, ServerHistoryMap>();
 
         HttpClientConfiguration httpClientConfiguration=new HttpClientConfiguration();
         httpClientConfiguration.maxConnections=1000;
@@ -183,6 +183,9 @@ public class ServerMonitor
                 status.storageAvailable=row.getBIGINT("storageAvailable");
                 status.runtimeMemoryCapacity=row.getBIGINT("runtimeMemoryCapacity");
                 status.runtimeMemoryAvailable=row.getBIGINT("runtimeMemoryAvailable");
+                status.rate=row.getDOUBLE("rate");
+                status.averageLatency=row.getDOUBLE("averageLatency");
+                status.maximumLatency=row.getBIGINT("maximumLatency");
                 history.add(status,this.serverHistoryMinutes);
             }
             
@@ -196,11 +199,6 @@ public class ServerMonitor
     }
 
 
-//    public Map<String,Server> getServers()
-//    {
-//        return this.servers.getEntries();
-//    }
-    
     public Map<String,ServerHistoryMap> getServerStatusHistoryMaps()
     {
         return this.serverStatusHistoryMaps;
@@ -210,9 +208,6 @@ public class ServerMonitor
     @Path("/update")
     public void update(Trace parent,Context context,@QueryParam("server") String server,@ContentParam ServerStatus status) throws Exception, Throwable
     {
-//        String host=context.getHttpServletRequest().getRemoteHost();
-//        this.servers.put(host, new Server(status,LocalDateTime.now()));
-        
         ServerKey key=new ServerKey(status.hostName,status.macAddress);
         
         try (var accessor=this.service.getConnector().openAccessor(parent))
@@ -273,6 +268,9 @@ public class ServerMonitor
                     .value("storageAvailable",status.storageAvailable)
                     .value("runtimeMemoryCapacity",status.runtimeMemoryCapacity)
                     .value("runtimeMemoryAvailable",status.runtimeMemoryAvailable)
+                    .value("rate", status.rate)
+                    .value("averageLatency", status.averageLatency)
+                    .value("maximumLatency", status.maximumLatency)
                     .value("meters",status.meters)
                     .execute(parent, accessor);
                 }

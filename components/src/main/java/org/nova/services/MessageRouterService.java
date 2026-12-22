@@ -86,8 +86,6 @@ public abstract class MessageRouterService
         try
         {
             this.status.runtimeMemoryAvailable=Runtime.getRuntime().freeMemory();
-            System.out.println("runtimeMemoryAvailable="+this.status.runtimeMemoryAvailable);
-            System.out.println("runtimeMemoryCapacity="+this.status.runtimeMemoryCapacity);
             this.status.physicalMemoryAvailable=this.systemInfo.getHardware().getMemory().getAvailable();
             this.status.storageAvailable=Files.getFileStore(Paths.get(workStore)).getUsableSpace();
             this.status.load=this.systemInfo.getHardware().getProcessor().getSystemCpuLoad(1000);

@@ -75,25 +75,6 @@ public class Chart extends canvas
         this.datasets.add(dataset);
         return this;
     }
-    
-    
-//    boolean composed=false;
-//    @Override
-//    public void compose(Composer composer) throws Throwable
-//    {
-//        if (composed==false)
-//        {
-//            composed=true;
-//
-//            composer.compose(this);
-//            Script script=new Script(js_new());
-//            System.out.println(script.toString());
-//            composer.compose(script);
-//            return;
-//        }
-//        super.compose(composer);        
-//    }
-//    
     public String js_new() throws Throwable
     {
         this.content.data.datasets=this.datasets.toArray(new Dataset[this.datasets.size()]);

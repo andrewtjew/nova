@@ -20,7 +20,7 @@ public class ServerStatus
     public long processorMaximumFrequency;
     public double rate;
     public long maximumLatency;
-    public long averageLatency;
+    public double averageLatency;
     
     public String meters;
     public long created;

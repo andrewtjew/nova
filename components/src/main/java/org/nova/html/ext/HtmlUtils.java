@@ -524,6 +524,11 @@ public class HtmlUtils
         String call=js_call(function, parameters);
         return "setInterval(function(){"+call+";},"+delay+");";
     }
+    public static String js_setIntervalScript(long delay,String script)
+    {
+        return "setInterval(function(){"+script+"},"+delay+");";
+    }
+    
 
     @Deprecated
     public static String js_returnFunctionWithDelay(long delay,String function,Object...parameters)

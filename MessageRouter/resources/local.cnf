@@ -9,3 +9,6 @@ Application.Database.ConnectorAndMigrationConfiguration.mr=
 		,"poolSize":4
 	}
 }
+
+
+System.test=false

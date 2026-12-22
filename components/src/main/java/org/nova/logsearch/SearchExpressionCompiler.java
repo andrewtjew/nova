@@ -636,6 +636,12 @@ public class SearchExpressionCompiler
             this.instructions.add(new Instruction(Code.NOT));
             return ValueType.BOOLEAN;
         }
+        else if (node instanceof ErrorNode)
+        {
+            ErrorNode n=(ErrorNode)node;
+            addError(node,"Error in expression: "+n.getMessage());
+            return null;
+        }
         else
         {
             addError(node,"Invalid expression.");

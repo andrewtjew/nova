@@ -264,11 +264,38 @@ public class Tokenizer
         }
         return tokens;
     }
+    
+    boolean isPunctuatorCharacter(char c)
+    {
+        if (c==0)
+        {
+            return false;
+        }
+        if (Character.isLetterOrDigit(c))
+        {
+            return false;
+        }
+        if (Character.isWhitespace(c))
+        {
+            return false;
+        }
+        if (this.configuration.useSingleQuoteStrings && c=='\'')
+        {
+            return false;
+        }
+        if (this.configuration.useDoubleQuoteStrings && c=='"')
+        {
+            return false;
+        }
+        return true;
+    }
+    
+    
     private Token produceOperatorOrPunctuator(char c) throws Throwable
     {
         StringBuilder sb=new StringBuilder();
         sb.append(c);
-        for (c=this.source.next();(c!=0)&&(!Character.isLetterOrDigit(c)&&(!Character.isWhitespace(c)));c=this.source.next())
+        for (c=this.source.next();isPunctuatorCharacter(c);c=this.source.next())
         {
             sb.append(c);
         }
