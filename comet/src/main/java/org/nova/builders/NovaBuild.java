@@ -211,8 +211,11 @@ public class NovaBuild extends Script
             
             if (restart==false)
             {
+                if (CometUtils.createDirectory(serviceDir))
+                {
+                    System.out.println("created service directory: "+serviceDir);
+                }
                 System.out.println("copying package");
-                CometUtils.createDirectory(serviceDir);
                 CometUtils.copyFile(sourcedir+"\\packages\\"+artifactJar,serviceDir+"\\"+artifactJar);
                 System.out.println("Unzipping...");    
                 CometUtils.exec(serviceDir,"jar -xf "+artifactJar);
