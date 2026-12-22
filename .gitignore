@@ -32,5 +32,6 @@
 **/bin/*
 **/target/*
 **/logs/*
+**/local.cnf
 /target/
 /os/
