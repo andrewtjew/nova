@@ -223,13 +223,12 @@ public abstract class DeviceSessionControllerFilter extends Filter
                 }
                 deviceSession=result.deviceSession;
             }
-            this.deviceSessionManager.add(parent, deviceSession);
+            deviceSession=this.deviceSessionManager.add(parent, deviceSession);
             if (TypeUtils.equals(token,deviceSession.getSessionToken())==false)
             {
                 setCookieToken(context.getHttpServletResponse(), deviceSession.getSessionToken());
             }
         }
-        
         
         //deviceSesion is not null after this
         deviceSession.setContext(context);
@@ -296,7 +295,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                         {
                             Debugging.log(LOG_CATEGORY_DEBUG, "State required: key="+requestMethod.getKey()+", type="+requestMethodStateType.getSimpleName()+", method="+Debugging.toString(requestMethod.getMethod()),LogLevel.ERROR);
                         }
-                        return dispatchNoDeviceSession(parent, context);
+                        return dispatchInvalidQuery(parent, context, deviceSession);
                     }
                     context.setState(state);
 
@@ -443,7 +442,11 @@ public abstract class DeviceSessionControllerFilter extends Filter
             String language = resolveAcceptableLanguage(request);
             var location=getLocation(parent, context, timeZone, latitude, longitude);
             
-            String token=generateToken();
+            var token=generateToken(); 
+            if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+            {
+                Debugging.log(LOG_CATEGORY_DEBUG, "createDeviceSession: token="+token);
+            }
             var deviceSession=createDeviceSession(parent, context, token, language,location.position(),location.countryCode(),location.zoneId());
             if (deviceSession==null)
             {
@@ -565,7 +568,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
 
     @GET
     @Path("/check/initialize")
-    public Element location(Trace parent, Context context) throws Throwable
+    public Element initialize(Trace parent, Context context) throws Throwable
     {
         return this.getInitializationPage(parent, context, context.getHttpServletRequest().getRequestURI()+"/result");
     }
@@ -609,7 +612,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
     //Override methods below as needed
     protected DeviceSessionResult initializeDeviceSession(Trace parent,Context context) throws Throwable
     {
-        var returnType=context.getRequestMethod().getMethod().getReturnType();
+        var returnType=context.getRequestMethod().getMethod().getReturnType(); 
         var pathAndQuery=HtmlUtils.getRequestPathAndQuery(context);
         String redirect=new PathAndQuery(this.deviceSessionControllerPath+ "/initialize").addQuery("redirect", pathAndQuery).toString();
         if (returnType==RemoteResponse.class)

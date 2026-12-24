@@ -461,6 +461,14 @@ public interface Styling<ELEMENT>
     {
         return buildClass("py","auto");
     }
+    public default ELEMENT gap(int value)
+    {
+        return buildClass("gap",value);
+    }
+    public default ELEMENT row_gap(int value)
+    {
+        return buildClass("row-gap",value);
+    }
 
     public default ELEMENT d(Display display)
     {

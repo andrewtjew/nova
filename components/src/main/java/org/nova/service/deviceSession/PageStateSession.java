@@ -32,8 +32,32 @@ public abstract class PageStateSession<ROLE extends Enum<?>> extends RoleSession
         this(roleType,null);
     }
 
+    public <T> T peekCurrentPageState(String key)
+    {
+        if (this.newStates!=null)
+        {
+            return (T)this.newStates.get(key);
+        }
+        return null;
+    }
+    public <T> T peekPageState(String key)
+    {
+        Object state=null;
+        if (this.newStates!=null)
+        {
+            state=this.newStates.get(key);
+        }
+        if (state==null)
+        {
+            if (this.states!=null)
+            {
+                state=this.states.get(key);
+            }
+        }
+        return (T)state;
+    }
     
-    public <T> T getState(String key)
+    public <T> T getPageState(String key)
     {
         Object state=null;
         if (this.newStates!=null)
@@ -116,7 +140,7 @@ public abstract class PageStateSession<ROLE extends Enum<?>> extends RoleSession
     final public <T> T getState(Context context) throws Throwable
     {
         String stateKey=context.getHttpServletRequest().getParameter(STATE_KEY);
-        return (T)getState(stateKey);
+        return (T)getPageState(stateKey);
     }
     final static public String STATE_KEY="@state";
     final static public String TYPE_KEY="@type";
@@ -169,14 +193,14 @@ public abstract class PageStateSession<ROLE extends Enum<?>> extends RoleSession
         {
             for (var entry:this.states.entrySet())
             {
-                states.put(entry.getKey(), entry.getValue());
+                states.put(entry.getKey()+":old", entry.getValue());
             }
         }
         if (this.newStates!=null)
         {
             for (var entry:this.newStates.entrySet())
             {
-                states.put(entry.getKey(), entry.getValue());
+                states.put(entry.getKey()+":new", entry.getValue());
             }
         }
         for (var entry:states.entrySet())

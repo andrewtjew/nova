@@ -72,7 +72,7 @@ abstract public class ConnectorDeviceSessionControllerFilter extends PageStateDe
             DeviceSession deviceSession=new DeviceSession(this.querySecurityKey,deviceSessionId, token,language,position,countryCode,zoneId);
             if (Debug.ENABLE && DeviceSessionControllerFilter.DEBUG && DeviceSessionControllerFilter.DEBUG_SESSION)
             {
-                Debugging.log(LOG_CATEGORY_DEBUG, "Devicesession token: "+token);
+                Debugging.log(LOG_CATEGORY_DEBUG, "getDevicesession: token="+token);
             }
             return deviceSession;
         }

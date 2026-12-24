@@ -80,7 +80,7 @@ public class DeviceSessionManager
     {
         this.deviceSessions.stop();
     }
-    public void add(Trace parent,DeviceSession deviceSession)
+    public void replace(Trace parent,DeviceSession deviceSession)
     {
         synchronized(this)
         {
@@ -88,6 +88,20 @@ public class DeviceSessionManager
             this.deviceSessions.put(deviceSession.getSessionToken(),deviceSession);
         }
         this.addMeter.increment();
+    }
+    public DeviceSession add(Trace parent,DeviceSession deviceSession)
+    {
+        synchronized(this)
+        {
+            var existing=this.deviceSessions.update(deviceSession.getSessionToken());
+            if (existing!=null)
+            {
+                return existing;
+            }
+            this.deviceSessions.put(deviceSession.getSessionToken(),deviceSession);
+        }
+        this.addMeter.increment();
+        return deviceSession;
     }
     
     public DeviceSession get(String token)

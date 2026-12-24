@@ -53,7 +53,7 @@ public class InitializationPage extends Page
         }
         
 //        System.out.println(script);
-        body().onload(HtmlUtils.js_call("sendDeviceLocation",path+"/createDeviceSession", redirect));
+        body().onload(HtmlUtils.js_call("sendDeviceLocation",path+"/createDeviceSession", redirect==null?"/":redirect));
     }
     
     public div content()
