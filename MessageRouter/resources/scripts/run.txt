@@ -1,5 +1,11 @@
 
 build-messageRouter:
+Project:
+Comet
+
+Main class:
+org.nova.comet.Program
+
 Program arguments:
 NovaBuild artifact=MessageRouter sourceDir=c:\wd\nova noBuilds=false noLIbs=false novadir2=c:\wd\nova packagedir=c:\wd\packages gitPush=false service="Nova MessageRouter"
 
