@@ -161,10 +161,10 @@ class PrepareState
                     switch (linkQuery.direction)
                     {
                     case FROM:
-                        this.sources.append(" JOIN " + table + as + " ON " + linkAlias + ".toNodeId=" + alias + "._nodeId AND "+ linkAlias + ".fromNodeId="+linkQuery.endNodeId);
+                        this.sources.append(" JOIN " + table + as + " ON " + linkAlias + ".toNodeId=" + alias + "._nodeId AND "+ linkAlias + ".toNodeId="+linkQuery.endNodeId);
                         break;
                     case TO:
-                        this.sources.append(" JOIN " + table + as + " ON " + linkAlias + ".fromNodeId=" + alias + "._nodeId AND " + linkAlias + ".toNodeId="+linkQuery.endNodeId);
+                        this.sources.append(" JOIN " + table + as + " ON " + linkAlias + ".fromNodeId=" + alias + "._nodeId AND " + linkAlias + ".fromNodeId="+linkQuery.endNodeId);
                         break;
                     default:
                         break;

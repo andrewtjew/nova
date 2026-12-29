@@ -67,8 +67,9 @@ public abstract class DeviceSessionControllerFilter extends Filter
     final static String LOG_CATEGORY_DEBUG=DeviceSessionControllerFilter.class.getSimpleName();
     public final static boolean DEBUG=true;
     public final static boolean DEBUG_REQUEST=true;
+    public final static boolean DEBUG_SESSION_COOKIE=false;
     public final static boolean DEBUG_SESSION=true;
-    public final static boolean DEBUG_SECURITY=false;
+    public final static boolean DEBUG_SECURITY=true;
     public final static boolean DEBUG_SECURITY_ACCESS_DENIED=true;
     public final static boolean DEBUG_STATE_HANDLING=true;
     public final static boolean DEBUG_SHOW_EXCEPTION_ON_PAGE=true;
@@ -152,7 +153,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                     if (this.cookieName.equals(cookie.getName()))
                     {
                         String value = cookie.getValue();
-                        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+                        if (Debug.ENABLE && DEBUG && DEBUG_SESSION_COOKIE)
                         {
                             Debugging.log(LOG_CATEGORY_DEBUG, "getCookieToken: "+value);
                         }
@@ -165,7 +166,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
         catch (Throwable t)
         {
         }
-        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+        if (Debug.ENABLE && DEBUG && DEBUG_SESSION_COOKIE)
         {
             Debugging.log(LOG_CATEGORY_DEBUG, "No token cookie found");
         }
@@ -173,7 +174,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
     }
     void setCookieToken(HttpServletResponse response,String token) throws Throwable
     {
-        if (Debug.ENABLE && DEBUG && DEBUG_SESSION)
+        if (Debug.ENABLE && DEBUG && DEBUG_SESSION_COOKIE)
         {
             Debugging.log(LOG_CATEGORY_DEBUG, "setCookieToken: "+token+", age="+this.cookieAge);
         }
@@ -293,7 +294,7 @@ public abstract class DeviceSessionControllerFilter extends Filter
                     {
                         if (Debug.ENABLE && DEBUG)
                         {
-                            Debugging.log(LOG_CATEGORY_DEBUG, "State required: key="+requestMethod.getKey()+", type="+requestMethodStateType.getSimpleName()+", method="+Debugging.toString(requestMethod.getMethod()),LogLevel.ERROR);
+                            Debugging.log(LOG_CATEGORY_DEBUG, "State required: key="+requestMethod.getKey()+", method="+Debugging.toString(requestMethod.getMethod())+", type="+requestMethodStateType.getSimpleName(),LogLevel.ERROR);
                         }
                         return dispatchInvalidQuery(parent, context, deviceSession);
                     }

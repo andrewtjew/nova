@@ -48,7 +48,9 @@ public class CompositeModal extends Modal
     }
     public ModalFooter footer()
     {
-        return this.compositeModalDialog.footer();
+        var footer=this.compositeModalDialog.footer();
+        footer.px(2).py(1);
+        return footer;
     }
     public ModalBody body()
     {
